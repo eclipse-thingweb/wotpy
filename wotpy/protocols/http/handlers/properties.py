@@ -48,10 +48,17 @@ class AllPropertiesReadWriteHandler(RequestHandler):
             handler_utils.request_auth(self, self._server.security_scheme, thing_name)
         else:
             names = self.get_query_argument("properties", None)
-            value = (
-                await exposed_thing.handle_read_multiple_properties(names.split(","))
-                if names else await exposed_thing.handle_read_all_properties()
-            )
+            try:
+                value = (
+                    await exposed_thing.handle_read_multiple_properties(names.split(","))
+                    if names else await exposed_thing.handle_read_all_properties()
+                )
+            except KeyError as ex:
+                raise HTTPError(status_code=404, reason=str(ex))
+            except PermissionError as ex:
+                raise HTTPError(status_code=403, reason=str(ex))
+            except (TypeError, ValueError) as ex:
+                raise HTTPError(status_code=400, reason=str(ex))
             self.write(json.dumps(value))
             self.set_header('Content-Type', 'application/json')
 

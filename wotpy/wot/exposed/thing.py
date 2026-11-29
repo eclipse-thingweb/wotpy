@@ -321,7 +321,7 @@ class ExposedThing:
         proprty = self.properties[name]
 
         if not proprty.writable:
-            raise TypeError("Property is non-writable")
+            raise TypeError("Property is non-writable: {}".format(name))
 
         await proprty.write(value)
 

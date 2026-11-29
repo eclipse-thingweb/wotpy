@@ -171,6 +171,16 @@ async def client_test_read_all_properties(servient, protocol_client_cls, timeout
     """Helper function to test all Property reads on binding clients."""
 
     exposed_thing = next(servient.exposed_things)
+    exposed_thing.add_property(
+        "additional_readable_property",
+        PropertyFragmentDict({"type": "string"}),
+        value=Faker().sentence()
+    )
+    exposed_thing.add_property(
+        "write_only_property",
+        PropertyFragmentDict({"type": "string", "writeOnly": True}),
+        value=Faker().sentence()
+    )
     servient.refresh_forms()
     td = ThingDescription.from_thing(exposed_thing.thing)
 

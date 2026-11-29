@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -231,7 +232,34 @@ class ZenohServer(BaseProtocolServer):
     def build_top_level_forms(self, hostname, thing):
         """Builds and returns a list with all top-level Forms."""
 
-        return []
+        href = "{}://{}/{}/property/requests/{}/**".format(
+            self.scheme,
+            self._router_netloc,
+            self.servient_id,
+            thing.url_name)
+
+        readable = any(not prop.data_schema.write_only for prop in thing.properties.values())
+        writable = any(not prop.data_schema.read_only for prop in thing.properties.values())
+        operations = []
+        if readable:
+            operations.extend([
+                InteractionVerbs.READ_ALL_PROPERTIES,
+                InteractionVerbs.READ_MULTIPLE_PROPERTIES
+            ])
+        if writable:
+            operations.extend([
+                InteractionVerbs.WRITE_ALL_PROPERTIES,
+                InteractionVerbs.WRITE_MULTIPLE_PROPERTIES
+            ])
+        if not operations:
+            return []
+
+        return [Form(
+            interaction=None,
+            protocol=self.protocol,
+            href=href,
+            content_type=MediaTypes.JSON,
+            op=operations)]
 
     def build_forms(self, hostname, interaction):
         """Builds and returns a list with all Forms that are

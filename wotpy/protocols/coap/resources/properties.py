@@ -57,12 +57,19 @@ async def _build_property_value_response(server, request):
         raise aiocoap.error.Unauthorized("Authentication required")
 
     property_names = query.get("properties")
-    if property_names:
-        value = await exposed_thing.handle_read_multiple_properties(
-            property_names.split(",")
-        )
-    else:
-        value = await exposed_thing.handle_read_all_properties()
+    try:
+        if property_names:
+            value = await exposed_thing.handle_read_multiple_properties(
+                property_names.split(",")
+            )
+        else:
+            value = await exposed_thing.handle_read_all_properties()
+    except KeyError as ex:
+        raise aiocoap.error.NotFound(str(ex))
+    except PermissionError as ex:
+        raise aiocoap.error.Forbidden(str(ex))
+    except (TypeError, ValueError) as ex:
+        raise aiocoap.error.BadRequest(str(ex))
     payload = json.dumps(value).encode("utf-8")
     response = aiocoap.Message(code=aiocoap.Code.CONTENT, payload=payload)
     response.opt.content_format = JSON_CONTENT_FORMAT
@@ -93,8 +100,12 @@ async def _write_property_values(server, request):
 
     try:
         await exposed_thing.handle_write_multiple_properties(values)
-    except (KeyError, TypeError) as ex:
-        raise aiocoap.error.MethodNotAllowed(str(ex))
+    except KeyError as ex:
+        raise aiocoap.error.NotFound(str(ex))
+    except PermissionError as ex:
+        raise aiocoap.error.Forbidden(str(ex))
+    except (TypeError, ValueError) as ex:
+        raise aiocoap.error.BadRequest(str(ex))
 
 
 class PropertiesResource(aiocoap.resource.ObservableResource):
