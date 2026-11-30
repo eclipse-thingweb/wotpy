@@ -6,7 +6,7 @@ on:
     paths:
       - "docs/**"
 env:
-  PYTHON_VERSION: "3.10"
+  PYTHON_VERSION: "3.14"
 jobs:
   build-publish:
     name: Build and publish docs

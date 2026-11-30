@@ -9,7 +9,7 @@ name = "wotpy"
 description = "Python implementation of a W3C WoT Runtime and the WoT Scripting API"
 readme = "README.md"
 dynamic = ["version"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 
@@ -26,24 +26,23 @@ classifiers = [
   "Intended Audience :: Developers",
   "Natural Language :: English",
   "Operating System :: OS Independent",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15"
 ]
+
 dependencies = [
   "tornado>=6.5.2,<7.0",
   "jsonschema>=4.25.1",
-  "reactivex>=5.1.0,<6.0",
+  "reactivex>=6.1.1,<7.0",
   "python-slugify>=8.0.4",
   "requests-oauthlib>=2.0.0",
   "aiocoap[linkheader,oscore]>=0.4.7 ; platform_system != 'Darwin'",
   "amqtt>=0.10.1",
   "eclipse-zenoh>=1.5.0",
-  "pymodbus>=3.11.0",
-  "websockets>=15.0.1"
+  "pymodbus>=3.11.0"
 ]
 
 [project.optional-dependencies]
@@ -53,10 +52,8 @@ dev = [
 
 tests = [
   "cryptography>=49.0.0",
-  "pyOpenSSL>=25.1.0",
   "pytest>=8.4.1",
   "pytest-cov>=6.2.1",
-  "pytest-rerunfailures>=16.0.1",
   "pytest-asyncio>=1.1.0",
   "faker>=37.6.0"
 ]
