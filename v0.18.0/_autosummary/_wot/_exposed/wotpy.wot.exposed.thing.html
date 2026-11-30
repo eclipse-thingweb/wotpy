@@ -532,6 +532,30 @@ WoT interactions using Properties, Actions and Events will be possible.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.exposed.thing.ExposedThing.handle_read_all_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">handle_read_all_properties</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.exposed.thing.ExposedThing.handle_read_all_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Reads every property that is exposed for external reading.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.exposed.thing.ExposedThing.handle_read_multiple_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">handle_read_multiple_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">property_names</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.exposed.thing.ExposedThing.handle_read_multiple_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Reads a validated collection of externally readable properties.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.exposed.thing.ExposedThing.handle_write_all_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">handle_write_all_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.exposed.thing.ExposedThing.handle_write_all_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Updates all properties using values supplied by an external request.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.exposed.thing.ExposedThing.handle_write_multiple_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">handle_write_multiple_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.exposed.thing.ExposedThing.handle_write_multiple_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Updates a validated collection of externally writable properties.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.exposed.thing.ExposedThing.handle_write_property">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">handle_write_property</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.exposed.thing.ExposedThing.handle_write_property" title="Link to this definition">¶</a></dt>
 <dd><p>Function that gets called from protocol servers to handle external write
@@ -576,6 +600,12 @@ from notifications to the Thing Description.</p>
 <dt class="sig sig-object py" id="wotpy.wot.exposed.thing.ExposedThing.properties">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">properties</span></span><a class="headerlink" href="#wotpy.wot.exposed.thing.ExposedThing.properties" title="Link to this definition">¶</a></dt>
 <dd><p>Returns a dictionary of ThingProperty items.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.exposed.thing.ExposedThing.read_all_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_all_properties</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.exposed.thing.ExposedThing.read_all_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Reads all properties of the Thing and returns a dictionary of property names and values.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -749,6 +779,10 @@ Returns a Future that resolves on success or rejects with an Error.</p>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.emit_event"><code class="docutils literal notranslate"><span class="pre">ExposedThing.emit_event()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.events"><code class="docutils literal notranslate"><span class="pre">ExposedThing.events</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.expose"><code class="docutils literal notranslate"><span class="pre">ExposedThing.expose()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.handle_read_all_properties"><code class="docutils literal notranslate"><span class="pre">ExposedThing.handle_read_all_properties()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.handle_read_multiple_properties"><code class="docutils literal notranslate"><span class="pre">ExposedThing.handle_read_multiple_properties()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.handle_write_all_properties"><code class="docutils literal notranslate"><span class="pre">ExposedThing.handle_write_all_properties()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.handle_write_multiple_properties"><code class="docutils literal notranslate"><span class="pre">ExposedThing.handle_write_multiple_properties()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.handle_write_property"><code class="docutils literal notranslate"><span class="pre">ExposedThing.handle_write_property()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.id"><code class="docutils literal notranslate"><span class="pre">ExposedThing.id</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.invoke_action"><code class="docutils literal notranslate"><span class="pre">ExposedThing.invoke_action()</span></code></a></li>
@@ -756,6 +790,7 @@ Returns a Future that resolves on success or rejects with an Error.</p>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.on_property_change"><code class="docutils literal notranslate"><span class="pre">ExposedThing.on_property_change()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.on_td_change"><code class="docutils literal notranslate"><span class="pre">ExposedThing.on_td_change()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.properties"><code class="docutils literal notranslate"><span class="pre">ExposedThing.properties</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.read_all_properties"><code class="docutils literal notranslate"><span class="pre">ExposedThing.read_all_properties()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.read_property"><code class="docutils literal notranslate"><span class="pre">ExposedThing.read_property()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.remove_action"><code class="docutils literal notranslate"><span class="pre">ExposedThing.remove_action()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.exposed.thing.ExposedThing.remove_event"><code class="docutils literal notranslate"><span class="pre">ExposedThing.remove_event()</span></code></a></li>

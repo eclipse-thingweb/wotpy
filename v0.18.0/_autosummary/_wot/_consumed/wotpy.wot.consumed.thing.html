@@ -493,6 +493,18 @@ from notifications to the Thing Description.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.consumed.thing.ConsumedThing.read_all_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_all_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.thing.ConsumedThing.read_all_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Reads all readable Properties and returns their values by name.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.consumed.thing.ConsumedThing.read_multiple_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_multiple_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">property_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.thing.ConsumedThing.read_multiple_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Reads the named Properties and returns their values by name.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.consumed.thing.ConsumedThing.read_property">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_property</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.thing.ConsumedThing.read_property" title="Link to this definition">¶</a></dt>
 <dd><p>Takes the Property name as the name argument, then requests from the
@@ -518,6 +530,18 @@ Returns a Future that resolves with the Property value or rejects with an Error.
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">td</span></span><a class="headerlink" href="#wotpy.wot.consumed.thing.ConsumedThing.td" title="Link to this definition">¶</a></dt>
 <dd><p>Returns the ThingDescription instance that represents
 the TD that this Consumed Thing is based on.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.consumed.thing.ConsumedThing.write_all_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">write_all_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.thing.ConsumedThing.write_all_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Writes values for all writable Properties.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.wot.consumed.thing.ConsumedThing.write_multiple_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">write_multiple_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.thing.ConsumedThing.write_multiple_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Writes the supplied Property values.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -602,10 +626,14 @@ Returns a Future that resolves on success or rejects with an Error.</p>
 <li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.on_property_change"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.on_property_change()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.on_td_change"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.on_td_change()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.properties"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.properties</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.read_all_properties"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.read_all_properties()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.read_multiple_properties"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.read_multiple_properties()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.read_property"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.read_property()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.servient"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.servient</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.subscribe"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.subscribe()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.td"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.td</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.write_all_properties"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.write_all_properties()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.write_multiple_properties"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.write_multiple_properties()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.wot.consumed.thing.ConsumedThing.write_property"><code class="docutils literal notranslate"><span class="pre">ConsumedThing.write_property()</span></code></a></li>
 </ul>
 </li>

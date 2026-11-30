@@ -481,6 +481,13 @@
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.handle_read_query">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">handle_read_query</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.handle_read_query" title="Link to this definition">¶</a></dt>
+<dd><p>Handles a read query on a Property request topic.
+Supports both single-Property and wildcard (read-all) queries.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.init">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">init</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.init" title="Link to this definition">¶</a></dt>
 <dd><p>Initializes the Zenoh handler.
@@ -489,8 +496,9 @@ Called when the Zenoh runner starts.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.publish_write_ack">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">publish_write_ack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sample</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parsed_msg</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.publish_write_ack" title="Link to this definition">¶</a></dt>
-<dd><p>Publishes the write ACK message for the given write request.</p>
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">publish_write_ack</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sample</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parsed_msg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.publish_write_ack" title="Link to this definition">¶</a></dt>
+<dd><p>Publishes the write ACK message for the given write request.
+If the write failed, the ACK message contains an error field.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -591,6 +599,7 @@ Called when the Zenoh runner stops.</p>
 <li><a class="reference internal" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.KEY_VALUE"><code class="docutils literal notranslate"><span class="pre">PropertyZenohHandler.KEY_VALUE</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.build_property_updates_topic"><code class="docutils literal notranslate"><span class="pre">PropertyZenohHandler.build_property_updates_topic()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.handle_message"><code class="docutils literal notranslate"><span class="pre">PropertyZenohHandler.handle_message()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.handle_read_query"><code class="docutils literal notranslate"><span class="pre">PropertyZenohHandler.handle_read_query()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.init"><code class="docutils literal notranslate"><span class="pre">PropertyZenohHandler.init()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.publish_write_ack"><code class="docutils literal notranslate"><span class="pre">PropertyZenohHandler.publish_write_ack()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.zenoh.handlers.property.PropertyZenohHandler.teardown"><code class="docutils literal notranslate"><span class="pre">PropertyZenohHandler.teardown()</span></code></a></li>

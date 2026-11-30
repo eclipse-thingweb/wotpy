@@ -51,14 +51,16 @@ Transport             Locator example
 Topics
 ------
 
-There are six different types of topics used by clients and servers of the Zenoh binding to exchange messages:
+There are eight different topic patterns used by clients and servers of the Zenoh binding to exchange messages:
 
 ==================  ===========
 Topic               Pattern
 ==================  ===========
 Property request    ``<servient_id>/property/requests/<thing_name>/<property_name>``
+Property wildcard   ``<servient_id>/property/requests/<thing_name>/**``
 Property update     ``<servient_id>/property/updates/<thing_name>/<property_name>``
 Property write ACK  ``<servient_id>/property/ack/<thing_name>/<property_name>``
+Write all ACK       ``<servient_id>/property/ack/<thing_name>/**``
 Action invocation   ``<servient_id>/action/invocation/<thing_name>/<action_name>``
 Action result       ``<servient_id>/action/result/<thing_name>/<action_name>``
 Event emission      ``<servient_id>/event/<thing_name>/<event_name>``
@@ -74,16 +76,25 @@ Interaction Model mapping
 Read Property
 ^^^^^^^^^^^^^
 
-The client may publish a message in the **property request** topic to force the server to publish the current value of the property::
-
-    {
-        "action": "read"
-    }
-
-The property value will be published in the **property update** topic::
+The client issues a Zenoh query on the **property request** topic. The query reply contains the current property value::
 
     {
         "value": <property_value>,
+        "timestamp": <unix_timestamp_ms>
+    }
+
+Read All Properties
+^^^^^^^^^^^^^^^^^^^
+
+The client issues a single Zenoh wildcard query on the Thing's **property wildcard**
+topic. The server replies once with a JSON object mapping all readable Property
+names to their current values. Write-only Properties are omitted::
+
+    {
+        "properties": {
+            "<property_name>": <property_value>,
+            ...
+        },
         "timestamp": <unix_timestamp_ms>
     }
 
@@ -109,6 +120,28 @@ To update the value of a property, the client will publish a message in the **pr
     }
 
 The server will acknowledge the write by publishing a message in the **property write ACK** topic::
+
+    {
+        "ack": <unique_ack_handler>
+    }
+
+Write All Properties
+^^^^^^^^^^^^^^^^^^^^
+
+To update all writable Properties at once, the client publishes a single message
+on the Thing's **property wildcard** topic::
+
+    {
+        "action": "write",
+        "values": {
+            "<property_name>": <property_value>,
+            ...
+        },
+        "ack": <unique_ack_handler>
+    }
+
+The server writes each Property and acknowledges with a single message in the
+**write all ACK** topic (``<servient_id>/property/ack/<thing_name>/**``)::
 
     {
         "ack": <unique_ack_handler>

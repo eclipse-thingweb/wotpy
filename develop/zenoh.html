@@ -499,7 +499,7 @@ and the Zenoh runtime embedded in wotpy were built with it enabled.</p>
 </section>
 <section id="topics">
 <h2>Topics<a class="headerlink" href="#topics" title="Link to this heading">¶</a></h2>
-<p>There are six different types of topics used by clients and servers of the Zenoh binding to exchange messages:</p>
+<p>There are eight different topic patterns used by clients and servers of the Zenoh binding to exchange messages:</p>
 <div class="table-wrapper docutils container">
 <table class="docutils align-default">
 <thead>
@@ -511,11 +511,17 @@ and the Zenoh runtime embedded in wotpy were built with it enabled.</p>
 <tr class="row-even"><td><p>Property request</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;servient_id&gt;/property/requests/&lt;thing_name&gt;/&lt;property_name&gt;</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Property update</p></td>
+<tr class="row-odd"><td><p>Property wildcard</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;servient_id&gt;/property/requests/&lt;thing_name&gt;/**</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Property update</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;servient_id&gt;/property/updates/&lt;thing_name&gt;/&lt;property_name&gt;</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Property write ACK</p></td>
+<tr class="row-odd"><td><p>Property write ACK</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;servient_id&gt;/property/ack/&lt;thing_name&gt;/&lt;property_name&gt;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Write all ACK</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;servient_id&gt;/property/ack/&lt;thing_name&gt;/**</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Action invocation</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&lt;servient_id&gt;/action/invocation/&lt;thing_name&gt;/&lt;action_name&gt;</span></code></p></td>
@@ -539,15 +545,24 @@ and the Zenoh runtime embedded in wotpy were built with it enabled.</p>
 </div>
 <section id="read-property">
 <h3>Read Property<a class="headerlink" href="#read-property" title="Link to this heading">¶</a></h3>
-<p>The client may publish a message in the <strong>property request</strong> topic to force the server to publish the current value of the property:</p>
+<p>The client issues a Zenoh query on the <strong>property request</strong> topic. The query reply contains the current property value:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
-    <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"read"</span>
+    <span class="s2">"value"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="s2">"timestamp"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">unix_timestamp_ms</span><span class="o">&gt;</span>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>The property value will be published in the <strong>property update</strong> topic:</p>
+</section>
+<section id="read-all-properties">
+<h3>Read All Properties<a class="headerlink" href="#read-all-properties" title="Link to this heading">¶</a></h3>
+<p>The client issues a single Zenoh wildcard query on the Thing’s <strong>property wildcard</strong>
+topic. The server replies once with a JSON object mapping all readable Property
+names to their current values. Write-only Properties are omitted:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
-    <span class="s2">"value"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"&lt;property_name&gt;"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span><span class="p">,</span>
+        <span class="o">...</span>
+    <span class="p">},</span>
     <span class="s2">"timestamp"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">unix_timestamp_ms</span><span class="o">&gt;</span>
 <span class="p">}</span>
 </pre></div>
@@ -574,6 +589,28 @@ and the Zenoh runtime embedded in wotpy were built with it enabled.</p>
 </pre></div>
 </div>
 <p>The server will acknowledge the write by publishing a message in the <strong>property write ACK</strong> topic:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"ack"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">unique_ack_handler</span><span class="o">&gt;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="write-all-properties">
+<h3>Write All Properties<a class="headerlink" href="#write-all-properties" title="Link to this heading">¶</a></h3>
+<p>To update all writable Properties at once, the client publishes a single message
+on the Thing’s <strong>property wildcard</strong> topic:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"write"</span><span class="p">,</span>
+    <span class="s2">"values"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"&lt;property_name&gt;"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span><span class="p">,</span>
+        <span class="o">...</span>
+    <span class="p">},</span>
+    <span class="s2">"ack"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">unique_ack_handler</span><span class="o">&gt;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The server writes each Property and acknowledges with a single message in the
+<strong>write all ACK</strong> topic (<code class="docutils literal notranslate"><span class="pre">&lt;servient_id&gt;/property/ack/&lt;thing_name&gt;/**</span></code>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
     <span class="s2">"ack"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">unique_ack_handler</span><span class="o">&gt;</span>
 <span class="p">}</span>
@@ -677,8 +714,10 @@ and the Zenoh runtime embedded in wotpy were built with it enabled.</p>
 <li><a class="reference internal" href="#topics">Topics</a></li>
 <li><a class="reference internal" href="#interaction-model-mapping">Interaction Model mapping</a><ul>
 <li><a class="reference internal" href="#read-property">Read Property</a></li>
+<li><a class="reference internal" href="#read-all-properties">Read All Properties</a></li>
 <li><a class="reference internal" href="#observe-property-changes">Observe Property changes</a></li>
 <li><a class="reference internal" href="#write-property">Write Property</a></li>
+<li><a class="reference internal" href="#write-all-properties">Write All Properties</a></li>
 <li><a class="reference internal" href="#invoke-action">Invoke Action</a></li>
 <li><a class="reference internal" href="#observe-event">Observe Event</a></li>
 </ul>

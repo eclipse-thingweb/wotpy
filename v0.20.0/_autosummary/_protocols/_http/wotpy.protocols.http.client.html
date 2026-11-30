@@ -508,6 +508,18 @@ A member of the Protocols enum.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="wotpy.protocols.http.client.HTTPClient.read_all_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_all_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">td</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.client.HTTPClient.read_all_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Reads all readable properties using an all-properties form.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.protocols.http.client.HTTPClient.read_multiple_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_multiple_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">td</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">property_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.client.HTTPClient.read_multiple_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Reads a collection of properties using a collection form.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.http.client.HTTPClient.read_property">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_property</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">td</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.client.HTTPClient.read_property" title="Link to this definition">¶</a></dt>
 <dd><p>Reads the value of a Property on a remote Thing.
@@ -531,6 +543,18 @@ Returns a Future.</p>
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">sign_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.client.HTTPClient.sign_request" title="Link to this definition">¶</a></dt>
 <dd><p>Adds the appropriate authorization header to the request
 and delegates the addition of the header to the credential class.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.protocols.http.client.HTTPClient.write_all_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">write_all_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">td</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.client.HTTPClient.write_all_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Writes all writable properties using an all-properties form.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="wotpy.protocols.http.client.HTTPClient.write_multiple_properties">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">write_multiple_properties</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">td</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.client.HTTPClient.write_multiple_properties" title="Link to this definition">¶</a></dt>
+<dd><p>Writes a collection of properties using a collection form.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -616,10 +640,14 @@ Returns a Future.</p>
 <li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.on_td_change"><code class="docutils literal notranslate"><span class="pre">HTTPClient.on_td_change()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.pick_http_href"><code class="docutils literal notranslate"><span class="pre">HTTPClient.pick_http_href()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.protocol"><code class="docutils literal notranslate"><span class="pre">HTTPClient.protocol</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.read_all_properties"><code class="docutils literal notranslate"><span class="pre">HTTPClient.read_all_properties()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.read_multiple_properties"><code class="docutils literal notranslate"><span class="pre">HTTPClient.read_multiple_properties()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.read_property"><code class="docutils literal notranslate"><span class="pre">HTTPClient.read_property()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.request_timeout"><code class="docutils literal notranslate"><span class="pre">HTTPClient.request_timeout</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.set_security"><code class="docutils literal notranslate"><span class="pre">HTTPClient.set_security()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.sign_request"><code class="docutils literal notranslate"><span class="pre">HTTPClient.sign_request()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.write_all_properties"><code class="docutils literal notranslate"><span class="pre">HTTPClient.write_all_properties()</span></code></a></li>
+<li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.write_multiple_properties"><code class="docutils literal notranslate"><span class="pre">HTTPClient.write_multiple_properties()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.http.client.HTTPClient.write_property"><code class="docutils literal notranslate"><span class="pre">HTTPClient.write_property()</span></code></a></li>
 </ul>
 </li>
