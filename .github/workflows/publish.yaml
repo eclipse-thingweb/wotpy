@@ -15,12 +15,13 @@ jobs:
       url: https://pypi.org/p/${{ env.PYPI_PROJECT_NAME }}
     # trunk-ignore(checkov/CKV2_GHA_1)
     permissions:
+      contents: read
       id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Install dependencies

@@ -10,6 +10,7 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/wotpy.svg?style=flat-square)](https://pypi.org/project/wotpy/)
 [![Python Versions](https://img.shields.io/pypi/pyversions/wotpy.svg?style=flat-square)](https://pypi.org/project/wotpy/)
+[![codecov](https://codecov.io/gh/eclipse-thingweb/wotpy/branch/develop/graph/badge.svg)](https://codecov.io/gh/eclipse-thingweb/wotpy)
 [![License](https://img.shields.io/github/license/eclipse-thingweb/wotpy.svg?style=flat-square)](https://github.com/eclipse-thingweb/wotpy/blob/master/LICENSE)
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/eclipse-thingweb/wotpy/test-wotpy.yaml?branch=master&style=flat-square&label=tests)](https://github.com/eclipse-thingweb/wotpy/actions)
 [![Documentation Status](https://img.shields.io/badge/docs-latest-blue.svg?style=flat-square)](https://eclipse-thingweb.github.io/wotpy/)

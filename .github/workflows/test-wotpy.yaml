@@ -3,6 +3,8 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       broker:
         image: eclipse-mosquitto:1.6
@@ -16,18 +18,24 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -U .[tests]
-      - name: Run tests
+      - name: Run tests with coverage
         run: |
-          pytest -v
+          pytest -v --cov=wotpy --cov-report=xml:coverage.xml
         env:
           WOTPY_TESTS_MQTT_BROKER_URL: mqtt://127.0.0.1:1883
           WOTPY_TESTS_ZENOH_ROUTER_URL: tcp/127.0.0.1:7447
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage.xml
+          flags: unittests
