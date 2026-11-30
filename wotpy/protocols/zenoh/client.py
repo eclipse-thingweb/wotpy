@@ -463,6 +463,9 @@ class ZenohClient(BaseProtocolClient):
                     lambda item: item[1].get("ack") == write_data.get("ack"))
 
                 if msg_match:
+                    msg_id, msg_data, msg_time = msg_match
+                    if msg_data.get("error", None) is not None:
+                        raise Exception(msg_data.get("error"))
                     break
 
                 await self._wait_on_message(router_url, topic_ack)
@@ -515,6 +518,110 @@ class ZenohClient(BaseProtocolClient):
             raise RuntimeError(f"Zenoh property read error: {err_text}")
         
         return json.loads(reply.ok.payload.to_string()).get("value")
+
+    async def read_all_properties(self, td, timeout=None, options=None, form=None):
+        """Reads all readable Properties using a Zenoh wildcard query."""
+
+        forms = [form] if form is not None else td.forms
+        href = self._pick_zenoh_href(
+            td, forms, op=InteractionVerbs.READ_ALL_PROPERTIES)
+
+        if href is None:
+            raise FormNotFoundException()
+
+        parsed_href = self._parse_href(href)
+        router_url = parsed_href["router_url"]
+        topic_read_all = parsed_href["topic"]
+        timeout = timeout if timeout else self._timeout_default
+
+        session = await self._init_client(router_url)
+        loop = asyncio.get_running_loop()
+
+        def do_get():
+            return list(session.get(topic_read_all, timeout=timeout))
+
+        replies = await loop.run_in_executor(None, do_get)
+        if not replies:
+            raise ClientRequestTimeout
+
+        reply = replies[0]
+        if reply.ok is None:
+            raise RuntimeError("Zenoh property read: Invalid reply format")
+        if not reply.ok:
+            err_text = reply.err.payload.to_string() if reply.err is not None else "Unknown error"
+            raise RuntimeError(f"Zenoh property read error: {err_text}")
+
+        return json.loads(reply.ok.payload.to_string()).get("properties", {})
+
+    async def read_multiple_properties(self, td, property_names, timeout=None, options=None, form=None):
+        """Reads a collection of properties. Returns a dict of property names and values."""
+
+        names = list(property_names)
+        values = await asyncio.gather(*(
+            self.read_property(td, name, timeout=timeout)
+            for name in names
+        ))
+        return dict(zip(names, values))
+
+    async def write_multiple_properties(self, td, values, timeout=None, options=None, form=None):
+        """Writes a collection of properties using a single Zenoh wildcard write."""
+
+        return await self.write_all_properties(
+            td, values, timeout=timeout, options=options, form=form)
+
+    async def write_all_properties(self, td, values, timeout=None, options=None, form=None):
+        """Writes all writable Properties using a single Zenoh wildcard write."""
+
+        timeout = timeout if timeout else self._timeout_default
+
+        forms = [form] if form is not None else td.forms
+        href = self._pick_zenoh_href(
+            td, forms, op=InteractionVerbs.WRITE_ALL_PROPERTIES)
+
+        if href is None:
+            raise FormNotFoundException()
+
+        parsed_href = self._parse_href(href)
+        router_url = parsed_href["router_url"]
+        topic_write = parsed_href["topic"]
+        topic_ack = PropertyZenohHandler.to_write_ack_topic(topic_write)
+
+        try:
+            await self._init_client(router_url)
+            await self._subscribe(router_url, topic_ack)
+
+            write_data = {
+                "action": "write",
+                "values": values,
+                "ack": uuid.uuid4().hex
+            }
+
+            await self._publish(router_url, topic_write, json.dumps(write_data).encode())
+
+            ini = time.time()
+
+            while True:
+                self._logr.debug(
+                    "Checking write-all ACK topic: {}".format(topic_ack))
+
+                if timeout and (time.time() - ini) > timeout:
+                    self._logr.warning(
+                        "Timeout writing all Properties: {}".format(topic_ack))
+                    raise ClientRequestTimeout
+
+                msg_match = self._next_match(
+                    router_url, topic_ack,
+                    lambda item: item[1].get("ack") == write_data.get("ack"))
+
+                if msg_match:
+                    msg_id, msg_data, msg_time = msg_match
+                    if msg_data.get("error", None) is not None:
+                        raise Exception(msg_data.get("error"))
+                    break
+
+                await self._wait_on_message(router_url, topic_ack)
+        finally:
+            await self._disconnect_client(router_url, topic_ack)
 
     def _build_subscribe(self, router_url, topic, next_item_builder):
         """Builds the subscribe function that should be passed when

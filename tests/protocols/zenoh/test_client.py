@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -33,7 +34,11 @@ from unittest.mock import MagicMock, patch
 from tests.protocols.helpers import \
     client_test_on_property_change, \
     client_test_on_event, \
+    client_test_read_all_properties, \
+    client_test_read_multiple_properties, \
     client_test_read_property, \
+    client_test_write_all_properties, \
+    client_test_write_multiple_properties, \
     client_test_write_property, \
     client_test_invoke_action, \
     client_test_invoke_action_error
@@ -54,10 +59,38 @@ async def test_read_property(zenoh_servient):
 
 
 @pytest.mark.asyncio
+async def test_read_all_properties(zenoh_servient):
+    """All readable property values may be retrieved using Zenoh queries."""
+
+    await client_test_read_all_properties(zenoh_servient, ZenohClient)
+
+
+@pytest.mark.asyncio
+async def test_read_multiple_properties(zenoh_servient):
+    """Selected property values may be retrieved using the Zenoh binding client."""
+
+    await client_test_read_multiple_properties(zenoh_servient, ZenohClient)
+
+
+@pytest.mark.asyncio
 async def test_write_property(zenoh_servient):
     """Properties may be updated using the Zenoh binding client."""
 
     await client_test_write_property(zenoh_servient, ZenohClient)
+
+
+@pytest.mark.asyncio
+async def test_write_all_properties(zenoh_servient):
+    """All writable property values may be updated using the Zenoh binding client."""
+
+    await client_test_write_all_properties(zenoh_servient, ZenohClient)
+
+
+@pytest.mark.asyncio
+async def test_write_multiple_properties(zenoh_servient):
+    """Selected property values may be updated using the Zenoh binding client."""
+
+    await client_test_write_multiple_properties(zenoh_servient, ZenohClient)
 
 
 @pytest.mark.asyncio

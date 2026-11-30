@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -121,18 +122,40 @@ class PropertyZenohHandler(BaseZenohHandler):
             exp_thing = next(
                 item for item in self.zenoh_server.exposed_things
                 if item.url_name == thing_url_name)
+        except StopIteration:
+            return
 
+        if prop_url_name == "**":
+            values = parsed_msg.get("values")
+            if not isinstance(values, dict):
+                return
+            for name, value in values.items():
+                try:
+                    await exp_thing.handle_write_property(name, value)
+                except Exception as ex:
+                    await self.publish_write_ack(sample, parsed_msg, error=str(ex))
+                    return
+            await self.publish_write_ack(sample, parsed_msg)
+            return
+
+        try:
             prop = next(
                 exp_thing.thing.properties[key] for key in exp_thing.thing.properties
                 if exp_thing.thing.properties[key].url_name == prop_url_name)
         except StopIteration:
             return
 
-        await exp_thing.handle_write_property(prop.name, parsed_msg[self.KEY_VALUE])
+        try:
+            await exp_thing.handle_write_property(prop.name, parsed_msg[self.KEY_VALUE])
+        except Exception as ex:
+            await self.publish_write_ack(sample, parsed_msg, error=str(ex))
+            return
+
         await self.publish_write_ack(sample, parsed_msg)
 
-    async def publish_write_ack(self, sample, parsed_msg):
-        """Publishes the write ACK message for the given write request."""
+    async def publish_write_ack(self, sample, parsed_msg, error=None):
+        """Publishes the write ACK message for the given write request.
+        If the write failed, the ACK message contains an error field."""
 
         ack_code = parsed_msg.get(self.KEY_ACK, None)
 
@@ -141,10 +164,81 @@ class PropertyZenohHandler(BaseZenohHandler):
 
         topic_ack = self.to_write_ack_topic(str(sample.key_expr))
 
+        data = {self.KEY_ACK: ack_code}
+        if error is not None:
+            data["error"] = error
+
         await self.queue.put({
             "topic": topic_ack,
-            "data": json.dumps({self.KEY_ACK: ack_code}).encode()
+            "data": json.dumps(data).encode()
         })
+
+    def _build_read_all_message(self, properties):
+        """Builds the reply payload for a read-all Properties query."""
+
+        return {
+            "properties": properties,
+            "timestamp": int(time.time() * 1000)
+        }
+
+    async def handle_read_query(self, query):
+        """Handles a read query on a Property request topic.
+        Supports both single-Property and wildcard (read-all) queries."""
+
+        topic_split = str(query.key_expr).split("/")
+        splits_expected_len = len(self.topic_wildcard_requests.split("/")) + 1
+
+        if len(topic_split) != splits_expected_len:
+            query.reply_err(b"Unexpected topic format")
+            return
+
+        thing_url_name = topic_split[-2]
+
+        try:
+            exp_thing = next(
+                item for item in self.zenoh_server.exposed_things
+                if item.url_name == thing_url_name)
+        except StopIteration:
+            query.reply_err(b"Thing not found")
+            return
+
+        if topic_split[-1] == "**":
+            properties = {}
+            for prop in exp_thing.thing.properties.values():
+                if prop.data_schema.write_only:
+                    continue
+                try:
+                    value = await exp_thing.properties[prop.name].read()
+                    properties[prop.name] = to_json_obj(value)
+                except Exception as ex:
+                    query.reply_err(str(ex).encode())
+                    return
+            query.reply(str(query.key_expr), json.dumps(
+                self._build_read_all_message(properties)).encode())
+            return
+
+        prop_url_name = topic_split[-1]
+        try:
+            prop = next(
+                prop for prop in exp_thing.thing.properties.values()
+                if prop.url_name == prop_url_name)
+        except StopIteration:
+            query.reply_err(b"Property not found")
+            return
+
+        try:
+            value = await exp_thing.properties[prop.name].read()
+        except Exception as ex:
+            query.reply_err(str(ex).encode())
+            return
+
+        topic = "{}/property/requests/{}/{}".format(
+            self.servient_id, exp_thing.url_name, prop.url_name)
+        payload = json.dumps({
+            self.KEY_VALUE: to_json_obj(value),
+            "timestamp": int(time.time() * 1000)
+        }).encode()
+        query.reply(topic, payload)
 
     async def init(self):
         """Initializes the Zenoh handler.
@@ -161,44 +255,9 @@ class PropertyZenohHandler(BaseZenohHandler):
         self._periodic_refresh_subs = asyncio.create_task(refresh_subs())
 
         loop = asyncio.get_running_loop()
-        splits_expected_len = len(self.topic_wildcard_requests.split("/")) + 1
-
-        async def handle_read_query(query):
-            topic_split = str(query.key_expr).split("/")
-
-            if len(topic_split) != splits_expected_len:
-                query.reply_err(b"Unexpected topic format")
-                return
-
-            thing_url_name, prop_url_name = topic_split[-2], topic_split[-1]
-
-            try:
-                exp_thing = next(
-                    item for item in self.zenoh_server.exposed_things
-                    if item.url_name == thing_url_name)
-
-                prop = next(
-                    exp_thing.thing.properties[key] for key in exp_thing.thing.properties
-                    if exp_thing.thing.properties[key].url_name == prop_url_name)
-            except StopIteration:
-                query.reply_err(b"Property not found")
-                return
-
-            try:
-                value = await exp_thing.properties[prop.name].read()
-            except Exception as ex:
-                query.reply_err(str(ex).encode())
-                return
-
-            now_ms = int(time.time() * 1000)
-            payload = json.dumps({
-                self.KEY_VALUE: to_json_obj(value),
-                "timestamp": now_ms
-            }).encode()
-            query.reply(str(query.key_expr), payload)
 
         def queryable_callback(query):
-            asyncio.run_coroutine_threadsafe(handle_read_query(query), loop)
+            asyncio.run_coroutine_threadsafe(self.handle_read_query(query), loop)
 
         self._queryable = self.zenoh_server._session.declare_queryable(
             self.topic_wildcard_requests, queryable_callback)
