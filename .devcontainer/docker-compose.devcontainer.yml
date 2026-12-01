@@ -1,21 +1,21 @@
 version: "3.9"
-   
+
 services:
   mqtt-broker:
     image: eclipse-mosquitto:1.6
   zenoh-router:
     image: eclipse/zenoh:1.9.0
-    
+
   wotpy:
     build:
       context: ..
       dockerfile: ./.devcontainer/Dockerfile
       args:
-        # Update 'VARIANT' to pick a Python version: 3, 3.12, 3.11, 3.10,
+        # Update 'VARIANT' to pick a Python version: 3, 3.12, 3.11
         # Append -bullseye or -buster to pin to an OS version.
         # Use -bullseye variants on local on arm64/Apple Silicon.
-        - VARIANT=3.10
-        
+        - VARIANT=3.14
+
     command: /bin/sh -c "while sleep 1000; do :; done"
     volumes:
       - ..:/workspace:cached

@@ -80,7 +80,7 @@ tasks:
     desc: Run the tests in a Docker container
     vars:
       PYTEST_ARGS_DEFAULT: -v
-      PYTHON_TAG: '{{default "3.10" .PYTHON_TAG}}'
+      PYTHON_TAG: '{{default "3.14" .PYTHON_TAG}}'
       PYTEST_ARGS: "{{default .PYTEST_ARGS_DEFAULT .PYTEST_ARGS}}"
     env:
       PYTHON_TAG: "{{.PYTHON_TAG}}"
@@ -120,7 +120,7 @@ tasks:
     deps:
       - test-services
     vars:
-      PYTHON_TAG: "{{default 3.10 .PYTHON_TAG}}"
+      PYTHON_TAG: "{{default 3.14 .PYTHON_TAG}}"
     cmds:
       - >
         docker run --rm -it

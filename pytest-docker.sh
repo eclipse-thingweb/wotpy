@@ -2,6 +2,7 @@
 
 # Copyright (c) 2021 CTIC Centro Tecnologico
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -24,7 +25,7 @@
 
 set -e
 
-: "${PYTHON_TAG:='3.10'}"
+: "${PYTHON_TAG:='3.14'}"
 : "${PYTEST_ARGS:=-v}"
 
 echo "Running python tests for version ${PYTHON_TAG} with arguments \"${PYTEST_ARGS}\""
