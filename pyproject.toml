@@ -64,6 +64,10 @@ docs = [
   "sphinx-multiversion-scylla>=0.3.9"
 ]
 
+uvloop = [
+  "uvloop>=0.21 ; sys_platform != 'win32'"
+]
+
 [project.urls]
 Repository = "https://github.com/eclipse-thingweb/wotpy.git"
 Documentation = "https://eclipse-thingweb.github.io/wotpy/"
