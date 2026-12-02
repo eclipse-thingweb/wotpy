@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 # Copyright (c) 2017 CTIC Centro Tecnologico
 # Copyright (c) 2025 National Technical University of Athens
