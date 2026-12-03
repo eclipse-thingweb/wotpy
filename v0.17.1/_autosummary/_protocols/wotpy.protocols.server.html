@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="wotpy.protocols.utils" href="wotpy.protocols.utils.html"><link rel="prev" title="wotpy.protocols.exceptions" href="wotpy.protocols.exceptions.html">
 
-    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>wotpy.protocols.server - WoTPy</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
@@ -229,6 +229,10 @@
     </li>
     
     <li>
+      <a href="../../../v0.21.0/index.html">v0.21.0</a>
+    </li>
+    
+    <li>
       <a href="../../../develop/index.html">develop</a>
     </li>
     
@@ -431,7 +435,7 @@
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wotpy.protocols.server.</span></span><span class="sig-name descname"><span class="pre">BaseProtocolServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">wotpy.protocols.server.</span></span><span class="sig-name descname"><span class="pre">BaseProtocolServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Base protocol server class.
 This is the interface that must be implemented by all server classes.</p>
@@ -449,13 +453,13 @@ This is the interface that must be implemented by all server classes.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.build_base_url">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">build_base_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hostname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.build_base_url" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">build_base_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hostname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.build_base_url" title="Link to this definition">¶</a></dt>
 <dd><p>Returns the base URL for the given Thing in the context of this server.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.build_forms">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">build_forms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hostname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.build_forms" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">build_forms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hostname</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">interaction</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.build_forms" title="Link to this definition">¶</a></dt>
 <dd><p>Builds and returns a list with all Form that are
 linked to this server for the given Interaction.</p>
 </dd></dl>
@@ -468,20 +472,20 @@ linked to this server for the given Interaction.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.exposed_thing_set">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">exposed_thing_set</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.exposed_thing_set" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">exposed_thing_set</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.exposed_thing_set" title="Link to this definition">¶</a></dt>
 <dd><p>Returns the ExposedThingSet instance that
 contains the ExposedThings of this server.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.exposed_things">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">exposed_things</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.exposed_things" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">exposed_things</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.exposed_things" title="Link to this definition">¶</a></dt>
 <dd><p>Returns an iterator for all the ExposedThings contained in this server.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.form_port">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">form_port</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.form_port" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">form_port</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.form_port" title="Link to this definition">¶</a></dt>
 <dd><p>Port that will be used inside of forms in case
 it differs from the server’s port for example in cases
 of a proxy.</p>
@@ -496,13 +500,13 @@ Raises ValueError if the ExposedThing is not present.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.port">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">port</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.port" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">port</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.port" title="Link to this definition">¶</a></dt>
 <dd><p>Port property.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.protocol">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">protocol</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.protocol" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">abstract</span></span><span class="w"> </span><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">protocol</span></span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.protocol" title="Link to this definition">¶</a></dt>
 <dd><p>Server protocol.</p>
 </dd></dl>
 
@@ -514,13 +518,13 @@ Raises ValueError if the ExposedThing is not present.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.start">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servient</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.start" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servient</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.start" title="Link to this definition">¶</a></dt>
 <dd><p>Coroutine that starts the server.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.server.BaseProtocolServer.stop">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.stop" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.server.BaseProtocolServer.stop" title="Link to this definition">¶</a></dt>
 <dd><p>Coroutine that stops the server.
 Some requests could be still in progress and would be served after the server has stopped.</p>
 </dd></dl>
@@ -617,9 +621,9 @@ Some requests could be still in progress and would be served after the server ha
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=b52c616d"></script>
-    <script src="../../_static/doctools.js?v=9bcbadda"></script>
-    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+</div><script src="../../_static/documentation_options.js?v=c4f92b34"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>

@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="wotpy.protocols.zenoh" href="../wotpy.protocols.zenoh.html"><link rel="prev" title="wotpy.protocols.ws.schemas" href="wotpy.protocols.ws.schemas.html">
 
-    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>wotpy.protocols.ws.server - WoTPy</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -229,6 +229,10 @@
     </li>
     
     <li>
+      <a href="../../../../v0.21.0/index.html">v0.21.0</a>
+    </li>
+    
+    <li>
       <a href="../../../../develop/index.html">develop</a>
     </li>
     
@@ -434,18 +438,18 @@
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="wotpy.protocols.ws.server.WebsocketServer">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wotpy.protocols.ws.server.</span></span><span class="sig-name descname"><span class="pre">WebsocketServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8081</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ssl_context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">wotpy.protocols.ws.server.</span></span><span class="sig-name descname"><span class="pre">WebsocketServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8081</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ssl_context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../wotpy.protocols.server.html#wotpy.protocols.server.BaseProtocolServer" title="wotpy.protocols.server.BaseProtocolServer"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseProtocolServer</span></code></a></p>
 <p>WebSockets binding server implementation. Builds a Tornado application
 that uses the WebsocketHandler handler to process WebSockets messages.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="wotpy.protocols.ws.server.WebsocketServer.DEFAULT_PORT">
-<span class="sig-name descname"><span class="pre">DEFAULT_PORT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8081</span></em><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.DEFAULT_PORT" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">DEFAULT_PORT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8081</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.DEFAULT_PORT" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.ws.server.WebsocketServer.app">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">app</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.app" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">app</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.app" title="Link to this definition">¶</a></dt>
 <dd><p>Tornado application property.</p>
 </dd></dl>
 
@@ -470,32 +474,32 @@ linked to this server for the given Interaction.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.ws.server.WebsocketServer.is_secure">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_secure</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.is_secure" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">is_secure</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.is_secure" title="Link to this definition">¶</a></dt>
 <dd><p>Returns True if this server is configured to use SSL encryption.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.ws.server.WebsocketServer.protocol">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">protocol</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.protocol" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">protocol</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.protocol" title="Link to this definition">¶</a></dt>
 <dd><p>Protocol of this server instance.
 A member of the Protocols enum.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.ws.server.WebsocketServer.scheme">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scheme</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.scheme" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">scheme</span></span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.scheme" title="Link to this definition">¶</a></dt>
 <dd><p>Returns the URL scheme for this server.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.ws.server.WebsocketServer.start">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servient</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.start" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servient</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.start" title="Link to this definition">¶</a></dt>
 <dd><p>Starts the WebSockets server.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.ws.server.WebsocketServer.stop">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.stop" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.ws.server.WebsocketServer.stop" title="Link to this definition">¶</a></dt>
 <dd><p>Stops the WebSockets server.</p>
 </dd></dl>
 
@@ -587,9 +591,9 @@ A member of the Protocols enum.</p>
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=b52c616d"></script>
-    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
-    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+</div><script src="../../../_static/documentation_options.js?v=c4f92b34"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>

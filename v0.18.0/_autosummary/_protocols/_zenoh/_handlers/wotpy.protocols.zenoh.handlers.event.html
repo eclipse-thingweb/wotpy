@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="../../../../genindex.html"><link rel="search" title="Search" href="../../../../search.html"><link rel="next" title="wotpy.protocols.zenoh.handlers.ping" href="wotpy.protocols.zenoh.handlers.ping.html"><link rel="prev" title="wotpy.protocols.zenoh.handlers.base" href="wotpy.protocols.zenoh.handlers.base.html">
 
-    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>wotpy.protocols.zenoh.handlers.event - WoTPy</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -229,6 +229,10 @@
     </li>
     
     <li>
+      <a href="../../../../../v0.21.0/index.html">v0.21.0</a>
+    </li>
+    
+    <li>
       <a href="../../../../../develop/index.html">develop</a>
     </li>
     
@@ -434,17 +438,17 @@
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="wotpy.protocols.zenoh.handlers.event.EventZenohHandler">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wotpy.protocols.zenoh.handlers.event.</span></span><span class="sig-name descname"><span class="pre">EventZenohHandler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zenoh_server</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">callback_ms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">wotpy.protocols.zenoh.handlers.event.</span></span><span class="sig-name descname"><span class="pre">EventZenohHandler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zenoh_server</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">callback_ms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="wotpy.protocols.zenoh.handlers.base.html#wotpy.protocols.zenoh.handlers.base.BaseZenohHandler" title="wotpy.protocols.zenoh.handlers.base.BaseZenohHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseZenohHandler</span></code></a></p>
 <p>Zenoh handler for Event subscriptions.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="wotpy.protocols.zenoh.handlers.event.EventZenohHandler.DEFAULT_CALLBACK_MS">
-<span class="sig-name descname"><span class="pre">DEFAULT_CALLBACK_MS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2000</span></em><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler.DEFAULT_CALLBACK_MS" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">DEFAULT_CALLBACK_MS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2000</span></span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler.DEFAULT_CALLBACK_MS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="wotpy.protocols.zenoh.handlers.event.EventZenohHandler.DEFAULT_JITTER">
-<span class="sig-name descname"><span class="pre">DEFAULT_JITTER</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></em><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler.DEFAULT_JITTER" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">DEFAULT_JITTER</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler.DEFAULT_JITTER" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -455,14 +459,14 @@
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.zenoh.handlers.event.EventZenohHandler.init">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">init</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler.init" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">init</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler.init" title="Link to this definition">¶</a></dt>
 <dd><p>Initializes the Zenoh handler.
 Called when the Zenoh runner starts.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.zenoh.handlers.event.EventZenohHandler.teardown">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">teardown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler.teardown" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">teardown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.zenoh.handlers.event.EventZenohHandler.teardown" title="Link to this definition">¶</a></dt>
 <dd><p>Destroys the Zenoh handler.
 Called when the Zenoh runner stops.</p>
 </dd></dl>
@@ -550,9 +554,9 @@ Called when the Zenoh runner stops.</p>
       
     </aside>
   </div>
-</div><script src="../../../../_static/documentation_options.js?v=b52c616d"></script>
-    <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
-    <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+</div><script src="../../../../_static/documentation_options.js?v=c4f92b34"></script>
+    <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>

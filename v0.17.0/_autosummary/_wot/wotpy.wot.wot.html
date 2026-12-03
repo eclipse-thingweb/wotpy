@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="next" title="wotpy.utils" href="../wotpy.utils.html"><link rel="prev" title="wotpy.wot.validation" href="wotpy.wot.validation.html">
 
-    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>wotpy.wot.wot - WoTPy</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
@@ -229,6 +229,10 @@
     </li>
     
     <li>
+      <a href="../../../v0.21.0/index.html">v0.21.0</a>
+    </li>
+    
+    <li>
       <a href="../../../develop/index.html">develop</a>
     </li>
     
@@ -431,7 +435,7 @@
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="wotpy.wot.wot.WoT">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wotpy.wot.wot.</span></span><span class="sig-name descname"><span class="pre">WoT</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servient</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">wotpy.wot.wot.</span></span><span class="sig-name descname"><span class="pre">WoT</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servient</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>The WoT object is the API entry point and it is exposed by an
 implementation of the WoT Runtime. The WoT object does not expose
@@ -445,7 +449,7 @@ ConsumedThing object instantiated based on that description.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.wot.WoT.consume_from_url">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">consume_from_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credentials_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_secs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.consume_from_url" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">consume_from_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">credentials_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_secs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.consume_from_url" title="Link to this definition">¶</a></dt>
 <dd><p>Return a Future that resolves to a ConsumedThing created
 from the thing description retrieved from the given URL.</p>
 </dd></dl>
@@ -459,7 +463,7 @@ that match the optional argument filter of type ThingFilter.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.wot.WoT.fetch">
-<em class="property"><span class="pre">async</span><span class="w"> </span><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_secs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.fetch" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_secs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.fetch" title="Link to this definition">¶</a></dt>
 <dd><p>Accepts an url argument and returns a Future
 that resolves with a Thing Description string.</p>
 </dd></dl>
@@ -473,14 +477,14 @@ object, locally created based on the provided initialization parameters.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.wot.WoT.produce_from_url">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">produce_from_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_secs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.produce_from_url" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">produce_from_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout_secs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.produce_from_url" title="Link to this definition">¶</a></dt>
 <dd><p>Return a Future that resolves to an ExposedThing created
 from the thing description retrieved from the given URL.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.wot.WoT.register">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">directory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.register" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">register</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">directory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.register" title="Link to this definition">¶</a></dt>
 <dd><p>Generate the Thing Description as td, given the Properties,
 Actions and Events defined for this ExposedThing object.
 Then make a request to register td to the given WoT Thing Directory.</p>
@@ -488,7 +492,7 @@ Then make a request to register td to the given WoT Thing Directory.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.wot.wot.WoT.servient">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">servient</span></span><a class="headerlink" href="#wotpy.wot.wot.WoT.servient" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">servient</span></span><a class="headerlink" href="#wotpy.wot.wot.WoT.servient" title="Link to this definition">¶</a></dt>
 <dd><p>Servient instance of this WoT entrypoint.</p>
 </dd></dl>
 
@@ -499,14 +503,14 @@ Then make a request to register td to the given WoT Thing Directory.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.wot.WoT.thing_from_model">
-<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">thing_from_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.thing_from_model" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">thing_from_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.thing_from_model" title="Link to this definition">¶</a></dt>
 <dd><p>Takes a ThingModel and builds a Thing.
 Raises if the model has an unexpected type.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.wot.WoT.unregister">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">unregister</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">directory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.unregister" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">unregister</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">directory</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thing</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.wot.WoT.unregister" title="Link to this definition">¶</a></dt>
 <dd><p>Makes a request to unregister the thing from the given WoT Thing Directory.</p>
 </dd></dl>
 
@@ -599,9 +603,9 @@ Raises if the model has an unexpected type.</p>
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=b52c616d"></script>
-    <script src="../../_static/doctools.js?v=9bcbadda"></script>
-    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+</div><script src="../../_static/documentation_options.js?v=c4f92b34"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>

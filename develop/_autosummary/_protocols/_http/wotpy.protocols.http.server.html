@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html"><link rel="next" title="wotpy.protocols.mqtt" href="../wotpy.protocols.mqtt.html"><link rel="prev" title="wotpy.protocols.http.enums" href="wotpy.protocols.http.enums.html">
 
-    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>wotpy.protocols.http.server - WoTPy</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -228,6 +228,10 @@
       <a href="../../../../v0.20.0/index.html">v0.20.0</a>
     </li>
     
+    <li>
+      <a href="../../../../v0.21.0/index.html">v0.21.0</a>
+    </li>
+    
     <li class="current">
       <a href="wotpy.protocols.http.server.html">develop</a>
     </li>
@@ -435,28 +439,28 @@
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">wotpy.protocols.http.server.</span></span><span class="sig-name descname"><span class="pre">HTTPServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8080</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ssl_context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_ttl_secs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">security_scheme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'scheme':</span> <span class="pre">'nosec'}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">externalCertificate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">wotpy.protocols.http.server.</span></span><span class="sig-name descname"><span class="pre">HTTPServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8080</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ssl_context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">action_ttl_secs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">300</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">security_scheme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{'scheme':</span> <span class="pre">'nosec'}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">form_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">externalCertificate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="../wotpy.protocols.server.html#wotpy.protocols.server.BaseProtocolServer" title="wotpy.protocols.server.BaseProtocolServer"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseProtocolServer</span></code></a></p>
 <p>HTTP binding server implementation.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.DEFAULT_PORT">
-<span class="sig-name descname"><span class="pre">DEFAULT_PORT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8080</span></em><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.DEFAULT_PORT" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">DEFAULT_PORT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8080</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.DEFAULT_PORT" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.DEFAULT_SECURITY_SCHEME">
-<span class="sig-name descname"><span class="pre">DEFAULT_SECURITY_SCHEME</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'scheme':</span> <span class="pre">'nosec'}</span></em><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.DEFAULT_SECURITY_SCHEME" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">DEFAULT_SECURITY_SCHEME</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'scheme':</span> <span class="pre">'nosec'}</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.DEFAULT_SECURITY_SCHEME" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.action_ttl">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">action_ttl</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.action_ttl" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">action_ttl</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.action_ttl" title="Link to this definition">¶</a></dt>
 <dd><p>Returns the Action invocations Time-To-Live (seconds).</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.app">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">app</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.app" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">app</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.app" title="Link to this definition">¶</a></dt>
 <dd><p>Tornado application.</p>
 </dd></dl>
 
@@ -482,44 +486,44 @@ that are linked to this server for all exposed Things.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.invocation_check_times">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">invocation_check_times</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.invocation_check_times" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">invocation_check_times</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.invocation_check_times" title="Link to this definition">¶</a></dt>
 <dd><p>Dict that contains the timestamp of the last time an invocation was checked by a client.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.pending_actions">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pending_actions</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.pending_actions" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">pending_actions</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.pending_actions" title="Link to this definition">¶</a></dt>
 <dd><p>Dict of pending action invocations represented as Futures.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.protocol">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">protocol</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.protocol" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">protocol</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.protocol" title="Link to this definition">¶</a></dt>
 <dd><p>Protocol of this server instance.
 A member of the Protocols enum.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.scheme">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scheme</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.scheme" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">scheme</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.scheme" title="Link to this definition">¶</a></dt>
 <dd><p>Returns the URL scheme for this server.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.security_scheme">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">security_scheme</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.security_scheme" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">security_scheme</span></span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.security_scheme" title="Link to this definition">¶</a></dt>
 <dd><p>Returns the configured security scheme of this server.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.start">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servient</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.start" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">servient</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.start" title="Link to this definition">¶</a></dt>
 <dd><p>Starts the HTTP server.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.protocols.http.server.HTTPServer.stop">
-<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.stop" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.http.server.HTTPServer.stop" title="Link to this definition">¶</a></dt>
 <dd><p>Stops the HTTP server.</p>
 </dd></dl>
 
@@ -615,9 +619,9 @@ A member of the Protocols enum.</p>
       
     </aside>
   </div>
-</div><script src="../../../_static/documentation_options.js?v=b52c616d"></script>
-    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
-    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+</div><script src="../../../_static/documentation_options.js?v=c4f92b34"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>
