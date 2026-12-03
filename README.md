@@ -66,6 +66,20 @@ Install wotpy using pip:
 pip install wotpy
 ```
 
+### Optional: uvloop event loop
+
+On Linux and macOS, you can run your application on the faster [uvloop](https://github.com/MagicStack/uvloop) event loop:
+
+```sh
+pip install "wotpy[uvloop]"
+```
+
+```python
+uvloop.run(main())  # instead of asyncio.run(main())
+```
+
+uvloop is not available on Windows.
+
 ### Development
 
 The development workflow of wotpy is based on [Taskfile](https://taskfile.dev/installation/) v3.28 or later, so that's the first thing you need to install. If you are on Windows, see [Running tests on Windows](#running-tests-on-windows).
@@ -118,7 +132,7 @@ From the `docs/` directory:
 
 ```sh
 cd docs
-make multiversion   
+make multiversion
 ```
 
 `make multiversion` builds every release tag above `v0.17.0` plus the `develop` branch (as `develop/`) with [sphinx-multiversion](https://github.com/scylladb/sphinx-multiversion-scylla), and writes a root `index.html` redirecting to `develop/`. Open `docs/_build/index.html` in a browser (serve over HTTP, e.g. `python3 -m http.server`). Use `make clean && make multiversion` to force a full rebuild.
