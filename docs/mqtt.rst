@@ -13,13 +13,13 @@ Form elements
 
 Form elements produced by the MQTT binding vary depending on the type of interaction. All forms contain the following fields:
 
-=============   ===========
-Field           Description
-=============   ===========
-``op``          Interaction verb (e.g. ``readproperty``) associated with this form element.
-``href``        Contains the MQTT broker URL joined with the servient ID and the name of an MQTT topic.
-``mediaType``   This field will always contain the MIME media type for JSON.
-=============   ===========
+===============   ===========
+Field             Description
+===============   ===========
+``op``            Interaction verb (e.g. ``readproperty``) associated with this form element.
+``href``          Contains the MQTT broker URL joined with the servient ID and the name of an MQTT topic.
+``contentType``   This field will always contain the MIME media type for JSON.
+===============   ===========
 
 An example of an MQTT form ``href``::
 

@@ -11,18 +11,18 @@ Form elements
 
 Form elements produced by the HTTP binding vary depending on the type of interaction. All forms contain the following fields:
 
-=============   ===========
-Field           Description
-=============   ===========
-``op``          Interaction verb (e.g. ``readproperty``) associated with this form element.
-``href``        The HTTP URL used to interface with the Thing server for this interaction verb.
-``mediaType``   This field will always contain the MIME media type for JSON.
-=============   ===========
+===============   ===========
+Field             Description
+===============   ===========
+``op``            Interaction verb (e.g. ``readproperty``) associated with this form element.
+``href``          The HTTP URL used to interface with the Thing server for this interaction verb.
+``contentType``   This field will always contain the MIME media type for JSON.
+===============   ===========
 
 Interaction Model mapping
 -------------------------
 
-.. note:: The HTTP binding adopts the *long-polling* pattern to deal with server-side messages. In practice, this means that the server will keep the connection open on requests to the *action invocation*, *property subscription* and *event subscription* endpoints until a value is emitted or a timeout occurs.
+.. note:: The HTTP binding adopts the *long-polling* pattern to deal with server-side messages. In practice, this means that the server will keep the connection open on requests to the *property subscription* and *event subscription* endpoints until a value is emitted or a timeout occurs.
 
 Read Property
 ^^^^^^^^^^^^^
@@ -43,9 +43,7 @@ Response::
 
     HTTP 200
 
-    {
-        "value": <property_value>
-    }
+    <property_value>
 
 Write Property
 ^^^^^^^^^^^^^^
@@ -62,13 +60,11 @@ Request::
 
     PUT http://<host>:<port>/<thing_name>/property/<property_name>
 
-    {
-        "value": <property_value>
-    }
+    <property_value>
 
 Response::
 
-    HTTP 200
+    HTTP 200 (empty body)
 
 Invoke Action
 ^^^^^^^^^^^^^
@@ -81,35 +77,25 @@ Form::
         "href": "http://<host>:<port>/<thing_name>/action/<action_name>"
     }
 
-An action invocation can be started with a POST request::
+Request::
 
     POST http://<host>:<port>/<thing_name>/action/<action_name>
+    Content-Type: application/json
 
-    {
-        "input": <action_argument>
-    }
+    <action_argument>
 
-A unique UUID will be assigned to the ongoing invocation and returned in the response::
+The server waits until the invocation completes and then answers with the final
+result as the response body:
 
-    HTTP 200
-
-    {
-        "invocation": "/invocation/<uuid>"
-    }
-
-The status of the invocation can be retrieved from that URL::
-
-    GET http://<host>:<port>/invocation/<uuid>
-
-The response will contain the final ``result`` or an ``error`` message::
+Response::
 
     HTTP 200
+    Content-Type: application/json
 
-    {
-        "done": <boolean>,
-        "result" <result_value>,
-        "error": <error_message>
-    }
+    <action_result>
+
+If the invocation fails the server replies with an HTTP error status (500) and the
+error message instead.
 
 
 Observe Property changes
@@ -131,9 +117,7 @@ The response format is the same as the *read property* verb::
 
     HTTP 200
 
-    {
-        "value": <property_value>
-    }
+    <property_value>
 
 Observe Event
 ^^^^^^^^^^^^^
@@ -154,8 +138,59 @@ Response::
 
     HTTP 200
 
-    {
-        "payload": <event_payload>
-    }
+    <event_payload>
 
 Please note that subscriptions are also managed automatically, as occurs in the *observe property* case.
+
+Read All / Multiple Properties
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Form::
+
+    {
+        "op": ["readallproperties", "readmultipleproperties"],
+        "contentType": "application/json",
+        "href": "http://<host>:<port>/<thing_name>/properties"
+    }
+
+Request::
+
+    GET http://<host>:<port>/<thing_name>/properties
+
+Optionally, a comma-separated list of Property names can be passed in the
+``properties`` query argument to read only a subset of the Properties::
+
+    GET http://<host>:<port>/<thing_name>/properties?properties=<property_name_1>,<property_name_2>
+
+Response::
+
+    HTTP 200
+
+    {
+        "<property_name_1>": <property_value_1>,
+        "<property_name_2>": <property_value_2>
+    }
+
+Write All / Multiple Properties
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Form::
+
+    {
+        "op": ["writeallproperties", "writemultipleproperties"],
+        "contentType": "application/json",
+        "href": "http://<host>:<port>/<thing_name>/properties"
+    }
+
+Request::
+
+    PUT http://<host>:<port>/<thing_name>/properties
+
+    {
+        "<property_name_1>": <property_value_1>,
+        "<property_name_2>": <property_value_2>
+    }
+
+Response::
+
+    HTTP 200 (empty body)
