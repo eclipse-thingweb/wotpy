@@ -13,13 +13,13 @@ Form elements
 
 Form elements produced by the Zenoh binding vary depending on the type of interaction. All forms contain the following fields:
 
-=============   ===========
-Field           Description
-=============   ===========
-``op``          Interaction verb (e.g. ``readproperty``) associated with this form element.
-``href``        Contains the Zenoh router URL joined with the servient ID and the name of an Zenoh topic.
-``mediaType``   This field will always contain the MIME media type for JSON.
-=============   ===========
+===============   ===========
+Field             Description
+===============   ===========
+``op``            Interaction verb (e.g. ``readproperty``) associated with this form element.
+``href``          Contains the Zenoh router URL joined with the servient ID and the name of an Zenoh topic.
+``contentType``   This field will always contain the MIME media type for JSON.
+===============   ===========
 
 An example of an Zenoh form ``href``::
 

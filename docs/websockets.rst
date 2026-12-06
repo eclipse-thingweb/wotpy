@@ -14,15 +14,15 @@ JSON-LD have the following format::
 
     {
         "href": "ws://host.fundacionctic.org:9393/temperaturething",
-        "mediaType": "application/json"
+        "contentType": "application/json"
     }
 
-=============   ===========
-Field           Description
-=============   ===========
-``href``        URL where the WebSocket server for this Interaction will respond. The WebSocket server URL is the same for all Interactions in a given Thing.
-``mediaType``   This field will always contain the MIME media type for JSON.
-=============   ===========
+===============   ===========
+Field             Description
+===============   ===========
+``href``          URL where the WebSocket server for this Interaction will respond. The WebSocket server URL is the same for all Interactions in a given Thing.
+``contentType``   This field will always contain the MIME media type for JSON.
+===============   ===========
 
 Messages format
 ---------------
