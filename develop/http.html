@@ -446,7 +446,7 @@ messages exchanged with the server when using the HTTP Protocol Binding.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">href</span></code></p></td>
 <td><p>The HTTP URL used to interface with the Thing server for this interaction verb.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mediaType</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contentType</span></code></p></td>
 <td><p>This field will always contain the MIME media type for JSON.</p></td>
 </tr>
 </tbody>
@@ -457,7 +457,7 @@ messages exchanged with the server when using the HTTP Protocol Binding.</p>
 <h2>Interaction Model mapping<a class="headerlink" href="#interaction-model-mapping" title="Link to this heading">¶</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The HTTP binding adopts the <em>long-polling</em> pattern to deal with server-side messages. In practice, this means that the server will keep the connection open on requests to the <em>action invocation</em>, <em>property subscription</em> and <em>event subscription</em> endpoints until a value is emitted or a timeout occurs.</p>
+<p>The HTTP binding adopts the <em>long-polling</em> pattern to deal with server-side messages. In practice, this means that the server will keep the connection open on requests to the <em>property subscription</em> and <em>event subscription</em> endpoints until a value is emitted or a timeout occurs.</p>
 </div>
 <section id="read-property">
 <h3>Read Property<a class="headerlink" href="#read-property" title="Link to this heading">¶</a></h3>
@@ -476,9 +476,7 @@ messages exchanged with the server when using the HTTP Protocol Binding.</p>
 <p>Response:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span>
 
-<span class="p">{</span>
-    <span class="s2">"value"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span>
-<span class="p">}</span>
+<span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span>
 </pre></div>
 </div>
 </section>
@@ -495,13 +493,11 @@ messages exchanged with the server when using the HTTP Protocol Binding.</p>
 <p>Request:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">PUT</span> <span class="n">http</span><span class="p">:</span><span class="o">//&lt;</span><span class="n">host</span><span class="o">&gt;</span><span class="p">:</span><span class="o">&lt;</span><span class="n">port</span><span class="o">&gt;/&lt;</span><span class="n">thing_name</span><span class="o">&gt;/</span><span class="nb">property</span><span class="o">/&lt;</span><span class="n">property_name</span><span class="o">&gt;</span>
 
-<span class="p">{</span>
-    <span class="s2">"value"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span>
-<span class="p">}</span>
+<span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span>
 </pre></div>
 </div>
 <p>Response:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span> <span class="p">(</span><span class="n">empty</span> <span class="n">body</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -515,36 +511,24 @@ messages exchanged with the server when using the HTTP Protocol Binding.</p>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>An action invocation can be started with a POST request:</p>
+<p>Request:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">POST</span> <span class="n">http</span><span class="p">:</span><span class="o">//&lt;</span><span class="n">host</span><span class="o">&gt;</span><span class="p">:</span><span class="o">&lt;</span><span class="n">port</span><span class="o">&gt;/&lt;</span><span class="n">thing_name</span><span class="o">&gt;/</span><span class="n">action</span><span class="o">/&lt;</span><span class="n">action_name</span><span class="o">&gt;</span>
+<span class="n">Content</span><span class="o">-</span><span class="n">Type</span><span class="p">:</span> <span class="n">application</span><span class="o">/</span><span class="n">json</span>
 
-<span class="p">{</span>
-    <span class="s2">"input"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">action_argument</span><span class="o">&gt;</span>
-<span class="p">}</span>
+<span class="o">&lt;</span><span class="n">action_argument</span><span class="o">&gt;</span>
 </pre></div>
 </div>
-<p>A unique UUID will be assigned to the ongoing invocation and returned in the response:</p>
+<p>The server waits until the invocation completes and then answers with the final
+result as the response body:</p>
+<p>Response:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span>
+<span class="n">Content</span><span class="o">-</span><span class="n">Type</span><span class="p">:</span> <span class="n">application</span><span class="o">/</span><span class="n">json</span>
 
-<span class="p">{</span>
-    <span class="s2">"invocation"</span><span class="p">:</span> <span class="s2">"/invocation/&lt;uuid&gt;"</span>
-<span class="p">}</span>
+<span class="o">&lt;</span><span class="n">action_result</span><span class="o">&gt;</span>
 </pre></div>
 </div>
-<p>The status of the invocation can be retrieved from that URL:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">GET</span> <span class="n">http</span><span class="p">:</span><span class="o">//&lt;</span><span class="n">host</span><span class="o">&gt;</span><span class="p">:</span><span class="o">&lt;</span><span class="n">port</span><span class="o">&gt;/</span><span class="n">invocation</span><span class="o">/&lt;</span><span class="n">uuid</span><span class="o">&gt;</span>
-</pre></div>
-</div>
-<p>The response will contain the final <code class="docutils literal notranslate"><span class="pre">result</span></code> or an <code class="docutils literal notranslate"><span class="pre">error</span></code> message:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span>
-
-<span class="p">{</span>
-    <span class="s2">"done"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">boolean</span><span class="o">&gt;</span><span class="p">,</span>
-    <span class="s2">"result"</span> <span class="o">&lt;</span><span class="n">result_value</span><span class="o">&gt;</span><span class="p">,</span>
-    <span class="s2">"error"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">error_message</span><span class="o">&gt;</span>
-<span class="p">}</span>
-</pre></div>
-</div>
+<p>If the invocation fails the server replies with an HTTP error status (500) and the
+error message instead.</p>
 </section>
 <section id="observe-property-changes">
 <h3>Observe Property changes<a class="headerlink" href="#observe-property-changes" title="Link to this heading">¶</a></h3>
@@ -563,9 +547,7 @@ messages exchanged with the server when using the HTTP Protocol Binding.</p>
 <p>The response format is the same as the <em>read property</em> verb:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span>
 
-<span class="p">{</span>
-    <span class="s2">"value"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span>
-<span class="p">}</span>
+<span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span>
 </pre></div>
 </div>
 </section>
@@ -586,12 +568,63 @@ messages exchanged with the server when using the HTTP Protocol Binding.</p>
 <p>Response:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span>
 
-<span class="p">{</span>
-    <span class="s2">"payload"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">event_payload</span><span class="o">&gt;</span>
-<span class="p">}</span>
+<span class="o">&lt;</span><span class="n">event_payload</span><span class="o">&gt;</span>
 </pre></div>
 </div>
 <p>Please note that subscriptions are also managed automatically, as occurs in the <em>observe property</em> case.</p>
+</section>
+<section id="read-all-multiple-properties">
+<h3>Read All / Multiple Properties<a class="headerlink" href="#read-all-multiple-properties" title="Link to this heading">¶</a></h3>
+<p>Form:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"op"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"readallproperties"</span><span class="p">,</span> <span class="s2">"readmultipleproperties"</span><span class="p">],</span>
+    <span class="s2">"contentType"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+    <span class="s2">"href"</span><span class="p">:</span> <span class="s2">"http://&lt;host&gt;:&lt;port&gt;/&lt;thing_name&gt;/properties"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Request:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">GET</span> <span class="n">http</span><span class="p">:</span><span class="o">//&lt;</span><span class="n">host</span><span class="o">&gt;</span><span class="p">:</span><span class="o">&lt;</span><span class="n">port</span><span class="o">&gt;/&lt;</span><span class="n">thing_name</span><span class="o">&gt;/</span><span class="n">properties</span>
+</pre></div>
+</div>
+<p>Optionally, a comma-separated list of Property names can be passed in the
+<code class="docutils literal notranslate"><span class="pre">properties</span></code> query argument to read only a subset of the Properties:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>GET http://&lt;host&gt;:&lt;port&gt;/&lt;thing_name&gt;/properties?properties=&lt;property_name_1&gt;,&lt;property_name_2&gt;
+</pre></div>
+</div>
+<p>Response:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span>
+
+<span class="p">{</span>
+    <span class="s2">"&lt;property_name_1&gt;"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value_1</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="s2">"&lt;property_name_2&gt;"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value_2</span><span class="o">&gt;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="write-all-multiple-properties">
+<h3>Write All / Multiple Properties<a class="headerlink" href="#write-all-multiple-properties" title="Link to this heading">¶</a></h3>
+<p>Form:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"op"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"writeallproperties"</span><span class="p">,</span> <span class="s2">"writemultipleproperties"</span><span class="p">],</span>
+    <span class="s2">"contentType"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+    <span class="s2">"href"</span><span class="p">:</span> <span class="s2">"http://&lt;host&gt;:&lt;port&gt;/&lt;thing_name&gt;/properties"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Request:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">PUT</span> <span class="n">http</span><span class="p">:</span><span class="o">//&lt;</span><span class="n">host</span><span class="o">&gt;</span><span class="p">:</span><span class="o">&lt;</span><span class="n">port</span><span class="o">&gt;/&lt;</span><span class="n">thing_name</span><span class="o">&gt;/</span><span class="n">properties</span>
+
+<span class="p">{</span>
+    <span class="s2">"&lt;property_name_1&gt;"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value_1</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="s2">"&lt;property_name_2&gt;"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value_2</span><span class="o">&gt;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Response:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">HTTP</span> <span class="mi">200</span> <span class="p">(</span><span class="n">empty</span> <span class="n">body</span><span class="p">)</span>
+</pre></div>
+</div>
 </section>
 </section>
 </section>
@@ -663,6 +696,8 @@ messages exchanged with the server when using the HTTP Protocol Binding.</p>
 <li><a class="reference internal" href="#invoke-action">Invoke Action</a></li>
 <li><a class="reference internal" href="#observe-property-changes">Observe Property changes</a></li>
 <li><a class="reference internal" href="#observe-event">Observe Event</a></li>
+<li><a class="reference internal" href="#read-all-multiple-properties">Read All / Multiple Properties</a></li>
+<li><a class="reference internal" href="#write-all-multiple-properties">Write All / Multiple Properties</a></li>
 </ul>
 </li>
 </ul>

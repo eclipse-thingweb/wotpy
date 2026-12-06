@@ -446,20 +446,20 @@ messages exchanged with the server when using the CoAP Protocol Binding.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">href</span></code></p></td>
 <td><p>The CoAP URL used to interface with the Thing server for this interaction verb.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mediaType</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contentType</span></code></p></td>
 <td><p>This field will always contain the MIME media type for JSON.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Servers in the CoAP binding expose three distinct resources, one for each interaction type (i.e. property, action and event).
+<p>Servers in the CoAP binding expose four distinct resources, one for each interaction type (i.e. property, action, event and all-properties).
 Things and interactions are uniquely identified using query arguments in the CoAP URL for the appropriate resource.</p>
 </section>
 <section id="interaction-model-mapping">
 <h2>Interaction Model mapping<a class="headerlink" href="#interaction-model-mapping" title="Link to this heading">¶</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The CoAP binding leverages <a class="reference external" href="https://tools.ietf.org/html/rfc7641">CoAP Observe</a> to implement server-side messaging when invoking actions or subscribing to properties/events.</p>
+<p>The CoAP binding leverages <a class="reference external" href="https://tools.ietf.org/html/rfc7641">CoAP Observe</a> to implement server-side messaging when subscribing to properties and events.</p>
 </div>
 <section id="read-property">
 <h3>Read Property<a class="headerlink" href="#read-property" title="Link to this heading">¶</a></h3>
@@ -478,9 +478,7 @@ Things and interactions are uniquely identified using query arguments in the CoA
 <p>Response:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CoAP</span> <span class="mf">2.05</span> <span class="n">Content</span>
 
-<span class="p">{</span>
-    <span class="s2">"value"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span>
-<span class="p">}</span>
+<span class="o">&lt;</span><span class="n">property_value</span><span class="o">&gt;</span>
 </pre></div>
 </div>
 </section>
@@ -497,9 +495,7 @@ Things and interactions are uniquely identified using query arguments in the CoA
 <p>Request:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>PUT coap://&lt;host&gt;:&lt;port&gt;/property?thing=&lt;thing_name&gt;&amp;name=&lt;property_name&gt;
 
-{
-    "value": &lt;property_value&gt;
-}
+&lt;property_value&gt;
 </pre></div>
 </div>
 <p>Response:</p>
@@ -529,41 +525,24 @@ Things and interactions are uniquely identified using query arguments in the CoA
 <span class="p">}</span>
 </pre></div>
 </div>
-<p>An invocation is started by sending a POST request:</p>
+<p>Request:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>POST coap://&lt;host&gt;:&lt;port&gt;/action?thing=&lt;thing_name&gt;&amp;name=&lt;action_name&gt;
 
-{
-    "input": &lt;action_argument&gt;
-}
+&lt;action_argument&gt;
 </pre></div>
 </div>
-<p>The invocation id assigned by the server will be contained in the response:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CoAP</span> <span class="mf">2.01</span> <span class="n">Created</span>
-
-<span class="p">{</span>
-    <span class="s2">"id"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">invocation_id</span><span class="o">&gt;</span>
-<span class="p">}</span>
-</pre></div>
-</div>
-<p>The client may check the invocation status by <strong>observing</strong> the resource and passing the invocation id in the payload:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>GET coap://&lt;host&gt;:&lt;port&gt;/action?thing=&lt;thing_name&gt;&amp;name=&lt;action_name&gt;
-
-{
-    "id": &lt;invocation_id&gt;
-}
-</pre></div>
-</div>
-<p>Invocation status messages sent by the server have the following format:</p>
+<p>The server waits until the invocation completes and then answers with the final
+result:</p>
+<p>Response:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CoAP</span> <span class="mf">2.05</span> <span class="n">Content</span>
+<span class="n">Content</span><span class="o">-</span><span class="n">Format</span><span class="p">:</span> <span class="n">application</span><span class="o">/</span><span class="n">json</span> <span class="p">(</span><span class="mi">50</span><span class="p">)</span>
 
-<span class="p">{</span>
-    <span class="s2">"done"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">boolean</span><span class="o">&gt;</span><span class="p">,</span>
-    <span class="s2">"id"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">invocation_id</span><span class="o">&gt;</span><span class="p">,</span>
-    <span class="s2">"result"</span> <span class="o">&lt;</span><span class="n">result_value</span><span class="o">&gt;</span><span class="p">,</span>
-    <span class="s2">"error"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">error_message</span><span class="o">&gt;</span>
-<span class="p">}</span>
+<span class="o">&lt;</span><span class="n">action_result</span><span class="o">&gt;</span>
 </pre></div>
 </div>
+<p>If the invocation fails the server still answers 2.05 Content but the payload is a
+JSON string of the form <code class="docutils literal notranslate"><span class="pre">&quot;error</span> <span class="pre">&lt;message&gt;&quot;</span></code>. An unknown Thing or Action yields
+4.04 NotFound and missing query arguments yield 4.00 Bad Request.</p>
 </section>
 <section id="observe-event">
 <h3>Observe Event<a class="headerlink" href="#observe-event" title="Link to this heading">¶</a></h3>
@@ -587,6 +566,59 @@ Things and interactions are uniquely identified using query arguments in the CoA
     <span class="s2">"data"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">event_payload</span><span class="o">&gt;</span><span class="p">,</span>
     <span class="s2">"time"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">timestamp_ms</span><span class="o">&gt;</span>
 <span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="read-all-multiple-properties">
+<h3>Read All / Multiple Properties<a class="headerlink" href="#read-all-multiple-properties" title="Link to this heading">¶</a></h3>
+<p>Form:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"op"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"readallproperties"</span><span class="p">,</span> <span class="s2">"readmultipleproperties"</span><span class="p">],</span>
+    <span class="s2">"contentType"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+    <span class="s2">"href"</span><span class="p">:</span> <span class="s2">"coap://&lt;host&gt;:&lt;port&gt;/properties?thing=&lt;thing_name&gt;"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Request:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>GET coap://&lt;host&gt;:&lt;port&gt;/properties?thing=&lt;thing_name&gt;
+</pre></div>
+</div>
+<p>Optionally, a comma-separated list of Property names can be passed in the
+<code class="docutils literal notranslate"><span class="pre">properties</span></code> query argument to read only a subset of the Properties:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>GET coap://&lt;host&gt;:&lt;port&gt;/properties?thing=&lt;thing_name&gt;&amp;properties=&lt;property_name_1&gt;,&lt;property_name_2&gt;
+</pre></div>
+</div>
+<p>Response:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CoAP</span> <span class="mf">2.05</span> <span class="n">Content</span>
+
+<span class="p">{</span>
+    <span class="s2">"&lt;property_name_1&gt;"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value_1</span><span class="o">&gt;</span><span class="p">,</span>
+    <span class="s2">"&lt;property_name_2&gt;"</span><span class="p">:</span> <span class="o">&lt;</span><span class="n">property_value_2</span><span class="o">&gt;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="write-all-multiple-properties">
+<h3>Write All / Multiple Properties<a class="headerlink" href="#write-all-multiple-properties" title="Link to this heading">¶</a></h3>
+<p>Form:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+    <span class="s2">"op"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"writeallproperties"</span><span class="p">,</span> <span class="s2">"writemultipleproperties"</span><span class="p">],</span>
+    <span class="s2">"contentType"</span><span class="p">:</span> <span class="s2">"application/json"</span><span class="p">,</span>
+    <span class="s2">"href"</span><span class="p">:</span> <span class="s2">"coap://&lt;host&gt;:&lt;port&gt;/properties?thing=&lt;thing_name&gt;"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Request:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>PUT coap://&lt;host&gt;:&lt;port&gt;/properties?thing=&lt;thing_name&gt;
+
+{
+    "&lt;property_name_1&gt;": &lt;property_value_1&gt;,
+    "&lt;property_name_2&gt;": &lt;property_value_2&gt;
+}
+</pre></div>
+</div>
+<p>Response:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">CoAP</span> <span class="mf">2.04</span> <span class="n">Changed</span>
 </pre></div>
 </div>
 </section>
@@ -660,6 +692,8 @@ Things and interactions are uniquely identified using query arguments in the CoA
 <li><a class="reference internal" href="#observe-property-changes">Observe Property changes</a></li>
 <li><a class="reference internal" href="#invoke-action">Invoke Action</a></li>
 <li><a class="reference internal" href="#observe-event">Observe Event</a></li>
+<li><a class="reference internal" href="#read-all-multiple-properties">Read All / Multiple Properties</a></li>
+<li><a class="reference internal" href="#write-all-multiple-properties">Write All / Multiple Properties</a></li>
 </ul>
 </li>
 </ul>

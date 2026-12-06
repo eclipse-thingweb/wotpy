@@ -11,21 +11,21 @@ Form elements
 
 Form elements produced by the CoAP binding vary depending on the type of interaction. All forms contain the following fields:
 
-=============   ===========
-Field           Description
-=============   ===========
-``op``          Interaction verb (e.g. ``readproperty``) associated with this form element.
-``href``        The CoAP URL used to interface with the Thing server for this interaction verb.
-``mediaType``   This field will always contain the MIME media type for JSON.
-=============   ===========
+===============   ===========
+Field             Description
+===============   ===========
+``op``            Interaction verb (e.g. ``readproperty``) associated with this form element.
+``href``          The CoAP URL used to interface with the Thing server for this interaction verb.
+``contentType``   This field will always contain the MIME media type for JSON.
+===============   ===========
 
-Servers in the CoAP binding expose three distinct resources, one for each interaction type (i.e. property, action and event).
+Servers in the CoAP binding expose four distinct resources, one for each interaction type (i.e. property, action, event and all-properties).
 Things and interactions are uniquely identified using query arguments in the CoAP URL for the appropriate resource.
 
 Interaction Model mapping
 -------------------------
 
-.. note:: The CoAP binding leverages `CoAP Observe <https://tools.ietf.org/html/rfc7641>`_ to implement server-side messaging when invoking actions or subscribing to properties/events.
+.. note:: The CoAP binding leverages `CoAP Observe <https://tools.ietf.org/html/rfc7641>`_ to implement server-side messaging when subscribing to properties and events.
 
 Read Property
 ^^^^^^^^^^^^^
@@ -46,9 +46,7 @@ Response::
 
     CoAP 2.05 Content
 
-    {
-        "value": <property_value>
-    }
+    <property_value>
 
 Write Property
 ^^^^^^^^^^^^^^
@@ -65,9 +63,7 @@ Request::
 
     PUT coap://<host>:<port>/property?thing=<thing_name>&name=<property_name>
 
-    {
-        "value": <property_value>
-    }
+    <property_value>
 
 Response::
 
@@ -98,40 +94,25 @@ Form::
         "href": "coap://<host>:<port>/action?thing=<thing_name>&name=<action_name>"
     }
 
-An invocation is started by sending a POST request::
+Request::
 
     POST coap://<host>:<port>/action?thing=<thing_name>&name=<action_name>
 
-    {
-        "input": <action_argument>
-    }
+    <action_argument>
 
-The invocation id assigned by the server will be contained in the response::
+The server waits until the invocation completes and then answers with the final
+result:
 
-    CoAP 2.01 Created
-
-    {
-        "id": <invocation_id>
-    }
-
-The client may check the invocation status by **observing** the resource and passing the invocation id in the payload::
-
-    GET coap://<host>:<port>/action?thing=<thing_name>&name=<action_name>
-
-    {
-        "id": <invocation_id>
-    }
-
-Invocation status messages sent by the server have the following format::
+Response::
 
     CoAP 2.05 Content
+    Content-Format: application/json (50)
 
-    {
-        "done": <boolean>,
-        "id": <invocation_id>,
-        "result" <result_value>,
-        "error": <error_message>
-    }
+    <action_result>
+
+If the invocation fails the server still answers 2.05 Content but the payload is a
+JSON string of the form ``"error <message>"``. An unknown Thing or Action yields
+4.04 NotFound and missing query arguments yield 4.00 Bad Request.
 
 Observe Event
 ^^^^^^^^^^^^^
@@ -157,3 +138,56 @@ Each server response for an active subscription will contain the most recent eve
         "data": <event_payload>,
         "time": <timestamp_ms>
     }
+
+Read All / Multiple Properties
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Form::
+
+    {
+        "op": ["readallproperties", "readmultipleproperties"],
+        "contentType": "application/json",
+        "href": "coap://<host>:<port>/properties?thing=<thing_name>"
+    }
+
+Request::
+
+    GET coap://<host>:<port>/properties?thing=<thing_name>
+
+Optionally, a comma-separated list of Property names can be passed in the
+``properties`` query argument to read only a subset of the Properties::
+
+    GET coap://<host>:<port>/properties?thing=<thing_name>&properties=<property_name_1>,<property_name_2>
+
+Response::
+
+    CoAP 2.05 Content
+
+    {
+        "<property_name_1>": <property_value_1>,
+        "<property_name_2>": <property_value_2>
+    }
+
+Write All / Multiple Properties
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Form::
+
+    {
+        "op": ["writeallproperties", "writemultipleproperties"],
+        "contentType": "application/json",
+        "href": "coap://<host>:<port>/properties?thing=<thing_name>"
+    }
+
+Request::
+
+    PUT coap://<host>:<port>/properties?thing=<thing_name>
+
+    {
+        "<property_name_1>": <property_value_1>,
+        "<property_name_2>": <property_value_2>
+    }
+
+Response::
+
+    CoAP 2.04 Changed

@@ -426,10 +426,21 @@
         <article role="main" id="furo-main-content">
           <section id="authentication-mechanisms">
 <span id="authentication"></span><h1>Authentication Mechanisms<a class="headerlink" href="#authentication-mechanisms" title="Link to this heading">¶</a></h1>
-<div class="table-wrapper docutils container">
+<p>The table below lists the security schemes the protocol bindings implement.</p>
+<div class="table-wrapper colwidths-given docutils container">
 <table class="docutils align-default">
+<colgroup>
+<col style="width: 12.4%" />
+<col style="width: 43.3%" />
+<col style="width: 8.2%" />
+<col style="width: 8.2%" />
+<col style="width: 8.2%" />
+<col style="width: 11.3%" />
+<col style="width: 8.2%" />
+</colgroup>
 <thead>
-<tr class="row-odd"><th class="head"><p>Mechanism</p></th>
+<tr class="row-odd"><th class="head"><p>Scheme</p></th>
+<th class="head"><p>Description</p></th>
 <th class="head"><p>HTTP</p></th>
 <th class="head"><p>CoAP</p></th>
 <th class="head"><p>MQTT</p></th>
@@ -438,28 +449,40 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Basic Authentication</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nosec</span></code></p></td>
+<td><p>No security</p></td>
 <td><p>✔</p></td>
 <td><p>✔</p></td>
-<td><p>✔</p></td>
-<td></td>
-<td></td>
-</tr>
-<tr class="row-odd"><td><p>Bearer Token</p></td>
-<td><p>✔</p></td>
-<td></td>
 <td></td>
 <td></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference external" href="https://www.w3.org/TR/vc-data-model/">OpenID for Verifiable Credentials</a></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">basic</span></code></p></td>
+<td><p>Username and password (HTTP Basic)</p></td>
+<td><p>✔</p></td>
+<td><p>✔</p></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bearer</span></code></p></td>
+<td><p>Bearer token checked against a stored token</p></td>
 <td><p>✔</p></td>
 <td></td>
 <td></td>
 <td></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p>Oauth2</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">oauth2</span></code></p></td>
+<td><p>Bearer token validated by an external introspection endpoint</p></td>
+<td><p>✔</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">oidc4vp</span></code></p></td>
+<td><p>OpenID Connect for Verifiable Presentations. Verification happens in an external component so the binding itself does not enforce it</p></td>
 <td><p>⚠️</p></td>
 <td></td>
 <td></td>
@@ -469,7 +492,11 @@
 </tbody>
 </table>
 </div>
-<p>⚠️ Oauth2 has not been tested and requires an external endpoint to authenticate tokens.</p>
+<p>A few extra notes:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">oauth2</span></code> needs the <code class="docutils literal notranslate"><span class="pre">endpoint</span></code> field of the security scheme to point at a token introspection endpoint that replies with an <code class="docutils literal notranslate"><span class="pre">active</span></code> flag</p></li>
+<li><p>MQTT, WebSocket and Zenoh do not enforce WoT security schemes on the messages they exchange. The MQTT binding does support broker-level login through the <code class="docutils literal notranslate"><span class="pre">username</span></code> and <code class="docutils literal notranslate"><span class="pre">password</span></code> arguments of its client and server</p></li>
+</ul>
 </section>
 
         </article>
