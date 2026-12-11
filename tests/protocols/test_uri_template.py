@@ -83,3 +83,13 @@ def test_expand_uri_template_invalid_expression():
 
     with pytest.raises(ValueError):
         expand_uri_template("http://localhost/a{?x y}", VARIABLES)
+
+
+def test_expand_uri_template_empty_composite_values():
+    """Lists and objects without any defined member are left out."""
+
+    variables = {"empty_list": [], "empty_dict": {}, "none_list": [None], "none_dict": {"a": None}}
+
+    assert expand_uri_template("http://localhost/a{?empty_list,empty_dict}", variables) == "http://localhost/a"
+    assert expand_uri_template("http://localhost/a{?none_list,none_dict}", variables) == "http://localhost/a"
+    assert expand_uri_template("http://localhost/a{?empty_list*,empty_dict*}", variables) == "http://localhost/a"
