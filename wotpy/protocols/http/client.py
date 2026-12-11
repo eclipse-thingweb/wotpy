@@ -41,7 +41,7 @@ from wotpy.protocols.client import BaseProtocolClient
 from wotpy.protocols.enums import Protocols, InteractionVerbs
 from wotpy.protocols.exceptions import FormNotFoundException, ClientRequestTimeout
 from wotpy.protocols.http.enums import HTTPSchemes
-from wotpy.protocols.utils import is_scheme_form
+from wotpy.protocols.utils import expand_uri_template, is_scheme_form
 from wotpy.utils.utils import handle_observer_finalization
 from wotpy.wot.events import EmittedEvent, PropertyChangeEmittedEvent, PropertyChangeEventInit
 from wotpy.protocols.http.credential import BaseCredential, OIDC4VPCredential
@@ -137,8 +137,9 @@ class HTTPClient(BaseProtocolClient):
 
         return request
 
-    async def invoke_action(self, td, name, input_value, timeout=None):
+    async def invoke_action(self, td, name, input_value, timeout=None, uri_variables=None):
         """Invokes an Action on a remote Thing.
+        The uri_variables dict is used to expand the href of the Form if it is a URI template.
         Returns a Future."""
 
         con_timeout = timeout if timeout else self._connect_timeout
@@ -150,6 +151,8 @@ class HTTPClient(BaseProtocolClient):
 
         if href is None:
             raise FormNotFoundException()
+
+        href = expand_uri_template(href, uri_variables)
 
         body = json.dumps(input_value)
         http_client = tornado.httpclient.AsyncHTTPClient()
@@ -173,8 +176,9 @@ class HTTPClient(BaseProtocolClient):
         else:
             return resp_body
 
-    async def write_property(self, td, name, value, timeout=None):
+    async def write_property(self, td, name, value, timeout=None, uri_variables=None):
         """Updates the value of a Property on a remote Thing.
+        The uri_variables dict is used to expand the href of the Form if it is a URI template.
         Returns a Future."""
 
         con_timeout = timeout if timeout else self._connect_timeout
@@ -184,6 +188,8 @@ class HTTPClient(BaseProtocolClient):
 
         if href is None:
             raise FormNotFoundException()
+
+        href = expand_uri_template(href, uri_variables)
 
         http_client = tornado.httpclient.AsyncHTTPClient()
         body = json.dumps(value)
@@ -200,8 +206,9 @@ class HTTPClient(BaseProtocolClient):
 
         await http_client.fetch(http_request)
 
-    async def read_property(self, td, name, timeout=None):
+    async def read_property(self, td, name, timeout=None, uri_variables=None):
         """Reads the value of a Property on a remote Thing.
+        The uri_variables dict is used to expand the href of the Form if it is a URI template.
         Returns a Future."""
 
         con_timeout = timeout if timeout else self._connect_timeout
@@ -211,6 +218,8 @@ class HTTPClient(BaseProtocolClient):
 
         if href is None:
             raise FormNotFoundException()
+
+        href = expand_uri_template(href, uri_variables)
 
         http_client = tornado.httpclient.AsyncHTTPClient()
 
@@ -341,14 +350,17 @@ class HTTPClient(BaseProtocolClient):
 
         return reactivex.create(subscribe)
 
-    def on_property_change(self, td, name):
+    def on_property_change(self, td, name, uri_variables=None):
         """Subscribes to property changes on a remote Thing.
+        The uri_variables dict is used to expand the href of the Form if it is a URI template.
         Returns an Observable"""
 
         href = self.pick_http_href(td, td.get_property_forms(name), op=InteractionVerbs.OBSERVE_PROPERTY)
 
         if href is None:
             raise FormNotFoundException()
+
+        href = expand_uri_template(href, uri_variables)
 
         def subscribe(observer, scheduler):
             """Subscription function to observe property updates using the HTTP protocol."""
