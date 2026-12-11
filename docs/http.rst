@@ -194,3 +194,22 @@ Request::
 Response::
 
     HTTP 200 (empty body)
+
+URI variables
+-------------
+
+When the ``href`` of a form of a consumed Thing is a URI template (see the
+`uriVariables <https://www.w3.org/TR/wot-thing-description11/#form-uriVariables>`_ section of the Thing Description
+specification and `RFC 6570 <https://www.rfc-editor.org/rfc/rfc6570>`_), the HTTP client expands it with the values
+passed in the ``uri_variables`` argument. This is supported when reading, writing and observing a Property and when
+invoking an Action. Variables without a value are left out of the request::
+
+    # Form href: http://<host>:<port>/<thing_name>/property/level{?id}
+    await consumed_thing.properties["level"].read(uri_variables={"id": "water"})
+    # GET http://<host>:<port>/<thing_name>/property/level?id=water
+
+    # Form href: http://<host>:<port>/<thing_name>/action/scale/{factor}
+    await consumed_thing.actions["scale"].invoke(2, uri_variables={"factor": 3})
+    # POST http://<host>:<port>/<thing_name>/action/scale/3
+
+.. note:: Other Protocol Bindings and Events do not support URI variables yet.
