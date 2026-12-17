@@ -33,11 +33,13 @@ from reactivex.scheduler.eventloop import IOLoopScheduler
 from tornado import ioloop
 
 from wotpy.protocols.enums import InteractionVerbs
+from wotpy.protocols.utils import expand_uri_template
 from wotpy.wot.consumed.interaction_map import (
     ConsumedThingActionDict,
     ConsumedThingEventDict,
     ConsumedThingPropertyDict
 )
+from wotpy.wot.td import ThingDescription
 
 
 class ConsumedThing:
@@ -70,76 +72,110 @@ class ConsumedThing:
 
         return self._td
 
-    def _protocol_kwargs(self, client, client_kwargs, uri_variables):
-        """Returns the keyword arguments for the given protocol client:
-        the ones in client_kwargs for its protocol plus the URI variables, if any."""
+    def _expand_uri_variables(self, name, kind, options=None):
+        """Returns the TD to pass to the protocol client for the given Interaction,
+        where kind is "properties", "actions" or "events": the URI templates in its
+        Form hrefs are expanded with the values in options["uriVariables"],
+        falling back to the defaults declared in the TD."""
 
-        kwargs = dict((client_kwargs or {}).get(client.protocol, {}))
+        interaction = getattr(self.td, kind).get(name)
 
-        if uri_variables:
-            kwargs["uri_variables"] = uri_variables
+        if interaction is None:
+            return self.td
 
-        return kwargs
+        given = (options or {}).get("uriVariables") or {}
+        templated = any("{" in form.href for form in interaction.forms)
+
+        if not templated and not given:
+            return self.td
+
+        doc = self.td.to_dict()
+        declared = {
+            **doc.get("uriVariables", {}),
+            **doc[kind][name].get("uriVariables", {})
+        }
+        unknown = sorted(set(given) - set(declared))
+
+        if unknown:
+            raise ValueError("Undeclared URI variables: {}".format(", ".join(unknown)))
+
+        if not templated:
+            return self.td
+
+        values = {
+            key: schema["default"]
+            for key, schema in declared.items() if "default" in schema
+        }
+        values.update(given)
+
+        for form in doc[kind][name]["forms"]:
+            try:
+                form["href"] = expand_uri_template(form["href"], values)
+            except ValueError:
+                # A malformed template must not break the other forms
+                pass
+
+        return ThingDescription(doc)
 
     async def invoke_action(
-        self, name, input_value=None, timeout=None, client_kwargs=None, uri_variables=None
+        self, name, input_value=None, timeout=None, client_kwargs=None, options=None
     ):
         """Takes the Action name from the name argument and the list of parameters,
         then requests from the underlying platform and the Protocol Bindings to invoke
         the Action on the remote Thing and return the result.
-        The uri_variables dict contains the values for the URI template variables
-        of the Form href, if it has any.
+        The optional options dict may hold the URI variables under "uriVariables".
         Returns a Future that resolves with the return value or rejects with an Error.
         """
 
-        client = self.servient.select_client(self.td, name)
+        td = self._expand_uri_variables(name, "actions", options)
+        client = self.servient.select_client(td, name)
+        client_kwargs = client_kwargs if client_kwargs else {}
 
         result = await client.invoke_action(
-            self.td,
+            td,
             name,
             input_value,
             timeout=timeout,
-            **self._protocol_kwargs(client, client_kwargs, uri_variables)
+            **client_kwargs.get(client.protocol, {})
         )
 
         return result
 
     async def write_property(
-        self, name, value, timeout=None, client_kwargs=None, uri_variables=None
+        self, name, value, timeout=None, client_kwargs=None, options=None
     ):
         """Takes the Property name as the name argument and the new value as the value
         argument, then requests from the underlying platform and the Protocol Bindings
         to update the Property on the remote Thing and return the result.
-        The uri_variables dict contains the values for the URI template variables
-        of the Form href, if it has any.
+        The optional options dict may hold the URI variables under "uriVariables".
         Returns a Future that resolves on success or rejects with an Error."""
 
-        client = self.servient.select_client(self.td, name)
+        td = self._expand_uri_variables(name, "properties", options)
+        client = self.servient.select_client(td, name)
+        client_kwargs = client_kwargs if client_kwargs else {}
 
         await client.write_property(
-            self.td,
+            td,
             name,
             value,
             timeout=timeout,
-            **self._protocol_kwargs(client, client_kwargs, uri_variables)
+            **client_kwargs.get(client.protocol, {})
         )
 
-    async def read_property(self, name, timeout=None, client_kwargs=None, uri_variables=None):
+    async def read_property(self, name, timeout=None, client_kwargs=None, options=None):
         """Takes the Property name as the name argument, then requests from the
         underlying platform and the Protocol Bindings to retrieve the Property
         on the remote Thing and return the result.
-        The uri_variables dict contains the values for the URI template variables
-        of the Form href, if it has any.
+        The optional options dict may hold the URI variables under "uriVariables".
         Returns a Future that resolves with the Property value or rejects with an Error.
         """
 
-        client = self.servient.select_client(self.td, name)
+        td = self._expand_uri_variables(name, "properties", options)
+        client = self.servient.select_client(td, name)
+        client_kwargs = client_kwargs if client_kwargs else {}
 
         value = await client.read_property(
-            self.td,
-            name,
-            timeout=timeout,
-            **self._protocol_kwargs(client, client_kwargs, uri_variables)
+            td, name, timeout=timeout, **client_kwargs.get(client.protocol, {})
         )
 
         return value
@@ -280,25 +316,26 @@ class ConsumedThing:
             ) for name, value in values.items())
         )
 
-    def on_event(self, name, client_kwargs=None):
+    def on_event(self, name, client_kwargs=None, options=None):
         """Returns an Observable for the Event specified in the name argument,
         allowing subscribing to and unsubscribing from notifications."""
 
-        client = self.servient.select_client(self.td, name)
+        td = self._expand_uri_variables(name, "events", options)
+        client = self.servient.select_client(td, name)
         client_kwargs = client_kwargs if client_kwargs else {}
 
-        return client.on_event(self.td, name, **client_kwargs.get(client.protocol, {}))
+        return client.on_event(td, name, **client_kwargs.get(client.protocol, {}))
 
-    def on_property_change(self, name, client_kwargs=None, uri_variables=None):
+    def on_property_change(self, name, client_kwargs=None, options=None):
         """Returns an Observable for the Property specified in the name argument,
-        allowing subscribing to and unsubscribing from notifications.
-        The uri_variables dict contains the values for the URI template variables
-        of the Form href, if it has any."""
+        allowing subscribing to and unsubscribing from notifications."""
 
-        client = self.servient.select_client(self.td, name)
+        td = self._expand_uri_variables(name, "properties", options)
+        client = self.servient.select_client(td, name)
+        client_kwargs = client_kwargs if client_kwargs else {}
 
         return client.on_property_change(
-            self.td, name, **self._protocol_kwargs(client, client_kwargs, uri_variables)
+            td, name, **client_kwargs.get(client.protocol, {})
         )
 
     def on_td_change(self):
