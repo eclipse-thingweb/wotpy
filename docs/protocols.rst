@@ -22,7 +22,7 @@ When the ``href`` of a form of a consumed Thing is a URI template (see the
 specification and `RFC 6570 <https://www.rfc-editor.org/rfc/rfc6570>`_), the consumed Thing expands it with the values
 passed in ``options["uriVariables"]``, falling back to the defaults declared in the Thing Description. This applies to
 reading, writing and observing a Property, invoking an Action and subscribing to an Event. Variables without a value are
-left out of the request, and variables that the Thing Description does not declare raise a ``ValueError``::
+left out of the request, and names that the Thing Description neither declares nor uses in an ``href`` raise a ``ValueError``::
 
     # Form href: http://<host>:<port>/<thing_name>/property/level{?id}
     await consumed_thing.properties["level"].read(options={"uriVariables": {"id": "water"}})
