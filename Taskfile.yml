@@ -62,7 +62,7 @@ tasks:
     desc: Create the development virtual environment using pip
     cmds:
       - python3 -m venv {{.VENV_PATH}}
-      - "{{.VENV_PATH}}/bin/pip install -U -e '{{.ROOT_DIR}}[dev,docs,tests]'"
+      - "{{.VENV_PATH}}/bin/pip install -U -e '{{.ROOT_DIR}}[docs,tests]'"
     status:
       - test -d {{.VENV_PATH}}
 
@@ -70,7 +70,7 @@ tasks:
     desc: Create the development virtual environment using uv
     cmds:
       - uv venv {{.VENV_PATH}}
-      - uv sync --extra dev --extra docs --extra tests
+      - uv sync --extra docs --extra tests
     status:
       - test -d {{.VENV_PATH}}
 
@@ -108,12 +108,11 @@ tasks:
       - "{{.VENV_PATH}}/bin/pytest -v"
 
   version:
-    desc: Bump the package version
+    desc: Tag and push a new release (the version is derived from the tag)
     requires:
-      vars: [VERSION_PART]
+      vars: [VERSION]
     cmds:
-      - source {{.VENV_PATH}}/bin/activate
-      - "{{.ROOT_DIR}}/version.sh {{.VERSION_PART}}"
+      - "{{.ROOT_DIR}}/version.sh {{.VERSION}}"
 
   start-devcontainer:
     desc: Open a shell in a development container
