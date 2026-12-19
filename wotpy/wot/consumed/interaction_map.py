@@ -145,33 +145,40 @@ class ConsumedThingProperty:
 
         return getattr(self._consumed_thing.td.properties[self._name], name)
 
-    async def read(self, timeout=None, client_kwargs=None):
+    async def read(self, timeout=None, client_kwargs=None, options=None):
         """The read() method will fetch the value of the Property.
+        The optional options dict may hold the URI variables under "uriVariables".
         A coroutine that yields the value or raises an error."""
 
         value = await self._consumed_thing.read_property(
-            self._name, timeout=timeout, client_kwargs=client_kwargs
+            self._name, timeout=timeout, client_kwargs=client_kwargs,
+            options=options
         )
 
         return value
 
-    async def write(self, value, timeout=None, client_kwargs=None):
+    async def write(self, value, timeout=None, client_kwargs=None, options=None):
         """The write() method will attempt to set the value of the
         Property specified in the value argument whose type SHOULD
         match the one specified by the type property.
+        The optional options dict may hold the URI variables under "uriVariables".
         A coroutine that yields on success or raises an error."""
 
         await self._consumed_thing.write_property(
-            self._name, value, timeout=timeout, client_kwargs=client_kwargs
+            self._name, value, timeout=timeout, client_kwargs=client_kwargs,
+            options=options
         )
 
     def subscribe(self, *args, **kwargs):
-        """Subscribe to an stream of events emitted when the property value changes."""
+        """Subscribe to an stream of events emitted when the property value changes.
+        The optional options keyword argument may hold the URI variables
+        under "uriVariables"."""
 
         client_kwargs = kwargs.pop("client_kwargs", None)
+        options = kwargs.pop("options", None)
 
         observable = self._consumed_thing.on_property_change(
-            self._name, client_kwargs=client_kwargs
+            self._name, client_kwargs=client_kwargs, options=options
         )
 
         loop = ioloop.IOLoop.current()        
@@ -201,14 +208,18 @@ class ConsumedThingAction:
 
     async def invoke(self, *args, **kwargs):
         """The invoke() method when invoked, starts the Action interaction
-        with the input value provided by the inputValue argument."""
+        with the input value provided by the inputValue argument.
+        The optional options keyword argument may hold the URI variables
+        under "uriVariables"."""
 
         input_value = args[0] if len(args) else None
         client_kwargs = kwargs.pop("client_kwargs", None)
         timeout = kwargs.pop("timeout", None)
+        options = kwargs.pop("options", None)
 
         result = await self._consumed_thing.invoke_action(
-            self._name, input_value, timeout=timeout, client_kwargs=client_kwargs
+            self._name, input_value, timeout=timeout, client_kwargs=client_kwargs,
+            options=options
         )
 
         return result
@@ -233,12 +244,15 @@ class ConsumedThingEvent:
         return getattr(self._consumed_thing.td.events[self._name], name)
 
     def subscribe(self, *args, **kwargs):
-        """Subscribe to an stream of emissions of this event."""
+        """Subscribe to an stream of emissions of this event.
+        The optional options keyword argument may hold the URI variables
+        under "uriVariables"."""
 
         client_kwargs = kwargs.pop("client_kwargs", None)
+        options = kwargs.pop("options", None)
 
         observable = self._consumed_thing.on_event(
-            self._name, client_kwargs=client_kwargs
+            self._name, client_kwargs=client_kwargs, options=options
         )
 
         loop = ioloop.IOLoop.current()
