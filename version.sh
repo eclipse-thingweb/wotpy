@@ -31,8 +31,8 @@ if [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 # trunk-ignore(shellcheck/SC1035)
-if [[ !("$1" =~ ^(major|minor|patch)$) ]]; then
-    echo "Part should be one of major, minor or patch"
+if [[ !("$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$) ]]; then
+    echo "Version should be vX.Y.Z (e.g. v0.21.0)"
     exit 1
 fi
 
@@ -42,10 +42,7 @@ if [[ "develop" != $(git branch --show-current) ]]; then
     exit 1
 fi
 
-bump-my-version bump "$1"
+TAG="$1"
 
-git checkout master &&
-    git merge develop &&
-    git checkout develop &&
-    git push origin --all &&
-    git push origin --tags
+git tag -a "$TAG" -m "Release $TAG"
+git push origin "$TAG"

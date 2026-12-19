@@ -19,4 +19,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-__version__ = "0.21.0"
+# Fallback value only. The real version is derived from the git tag by
+# setuptools-scm at build time and this file is regenerated on every build.
+# Do not edit manually.
+__version__ = "0.20.0"
