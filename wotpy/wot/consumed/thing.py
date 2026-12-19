@@ -33,7 +33,7 @@ from reactivex.scheduler.eventloop import IOLoopScheduler
 from tornado import ioloop
 
 from wotpy.protocols.enums import InteractionVerbs
-from wotpy.protocols.utils import expand_uri_template, uri_template_variables
+from wotpy.protocols.utils import expand_uri_template
 from wotpy.wot.consumed.interaction_map import (
     ConsumedThingActionDict,
     ConsumedThingEventDict,
@@ -94,11 +94,10 @@ class ConsumedThing:
             **doc.get("uriVariables", {}),
             **doc[kind][name].get("uriVariables", {})
         }
-        used = set().union(*(uri_template_variables(form.href) for form in interaction.forms))
-        unknown = sorted(set(given) - set(declared) - used)
+        unknown = sorted(set(given) - set(declared))
 
         if unknown:
-            raise ValueError("Unknown URI variables: {}".format(", ".join(unknown)))
+            raise ValueError("Undeclared URI variables: {}".format(", ".join(unknown)))
 
         if not templated:
             return self.td

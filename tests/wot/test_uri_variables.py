@@ -261,13 +261,14 @@ async def test_malformed_template_in_another_form(consumed_thing):
 
 @pytest.mark.asyncio
 async def test_variable_used_in_href_but_not_declared(consumed_thing):
-    """A variable of the href is accepted even if the TD does not declare it."""
+    """A variable that only appears in a form href is rejected, the TD has to declare it."""
 
     consumed, requests = consumed_thing
     doc = consumed.td.to_dict()
     doc["properties"]["plain"]["forms"][0]["href"] += "{?extra}"
     other = ConsumedThing(consumed.servient, ThingDescription(doc))
 
-    await other.read_property("plain", options={"uriVariables": {"extra": "1"}})
+    with pytest.raises(ValueError):
+        await other.read_property("plain", options={"uriVariables": {"extra": "1"}})
 
-    assert recorded_uris(requests) == [("GET", "/plain?extra=1")]
+    assert requests == []

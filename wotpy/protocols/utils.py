@@ -165,17 +165,6 @@ def _template_expression(expression, variables):
     return prefix + separator.join(parts) if parts else ""
 
 
-def uri_template_variables(template):
-    """Returns the names of the variables used in a URI Template."""
-
-    return {
-        match.group(1)
-        for expression in _TEMPLATE_EXPRESSION.findall(template)
-        for varspec in expression.lstrip("+#./;?&").split(",")
-        for match in [_TEMPLATE_VARSPEC.match(varspec)] if match
-    }
-
-
 def expand_uri_template(template, variables=None):
     """Expands a URI Template (RFC 6570) using the given variable values.
     This is how the href of a Form that uses uriVariables is turned into a URL.
