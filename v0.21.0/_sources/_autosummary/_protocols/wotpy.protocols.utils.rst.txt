@@ -8,6 +8,7 @@ wotpy.protocols.utils
 
    .. autosummary::
    
+      expand_uri_template
       is_scheme_form
       pick_form
    

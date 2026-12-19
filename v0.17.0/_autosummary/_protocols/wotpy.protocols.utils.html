@@ -427,15 +427,26 @@
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#wotpy.protocols.utils.is_scheme_form" title="wotpy.protocols.utils.is_scheme_form"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_scheme_form</span></code></a>(form, base, scheme)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wotpy.protocols.utils.expand_uri_template" title="wotpy.protocols.utils.expand_uri_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expand_uri_template</span></code></a>(template[, variables])</p></td>
+<td><p>Expands a URI Template (RFC 6570) using the given variable values.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#wotpy.protocols.utils.is_scheme_form" title="wotpy.protocols.utils.is_scheme_form"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_scheme_form</span></code></a>(form, base, scheme)</p></td>
 <td><p>Returns True if the scheme of the URI for the given Form matches the scheme argument.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#wotpy.protocols.utils.pick_form" title="wotpy.protocols.utils.pick_form"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pick_form</span></code></a>(td, forms, schemes[, op])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#wotpy.protocols.utils.pick_form" title="wotpy.protocols.utils.pick_form"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pick_form</span></code></a>(td, forms, schemes[, op])</p></td>
 <td><p>Picks the Form that will be used to connect to the remote Thing.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<dl class="py function">
+<dt class="sig sig-object py" id="wotpy.protocols.utils.expand_uri_template">
+<span class="sig-prename descclassname"><span class="pre">wotpy.protocols.utils.</span></span><span class="sig-name descname"><span class="pre">expand_uri_template</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variables</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.utils.expand_uri_template" title="Link to this definition">¶</a></dt>
+<dd><p>Expands a URI Template (RFC 6570) using the given variable values.
+This is how the href of a Form that uses uriVariables is turned into a URL.
+Variables that are not given (or are None) are left out of the result.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="wotpy.protocols.utils.is_scheme_form">
 <span class="sig-prename descclassname"><span class="pre">wotpy.protocols.utils.</span></span><span class="sig-name descname"><span class="pre">is_scheme_form</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">form</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scheme</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.protocols.utils.is_scheme_form" title="Link to this definition">¶</a></dt>
@@ -511,6 +522,7 @@ the given Form matches the scheme argument.</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">wotpy.protocols.utils</a><ul>
+<li><a class="reference internal" href="#wotpy.protocols.utils.expand_uri_template"><code class="docutils literal notranslate"><span class="pre">expand_uri_template()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.utils.is_scheme_form"><code class="docutils literal notranslate"><span class="pre">is_scheme_form()</span></code></a></li>
 <li><a class="reference internal" href="#wotpy.protocols.utils.pick_form"><code class="docutils literal notranslate"><span class="pre">pick_form()</span></code></a></li>
 </ul>

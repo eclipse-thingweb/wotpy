@@ -463,7 +463,9 @@
 <dt class="sig sig-object py" id="wotpy.wot.consumed.interaction_map.ConsumedThingAction.invoke">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">invoke</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.interaction_map.ConsumedThingAction.invoke" title="Link to this definition">¶</a></dt>
 <dd><p>The invoke() method when invoked, starts the Action interaction
-with the input value provided by the inputValue argument.</p>
+with the input value provided by the inputValue argument.
+The optional options keyword argument may hold the URI variables
+under “uriVariables”.</p>
 </dd></dl>
 
 </dd></dl>
@@ -498,7 +500,9 @@ Interaction interface for this type of interaction.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.consumed.interaction_map.ConsumedThingEvent.subscribe">
 <span class="sig-name descname"><span class="pre">subscribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.interaction_map.ConsumedThingEvent.subscribe" title="Link to this definition">¶</a></dt>
-<dd><p>Subscribe to an stream of emissions of this event.</p>
+<dd><p>Subscribe to an stream of emissions of this event.
+The optional options keyword argument may hold the URI variables
+under “uriVariables”.</p>
 </dd></dl>
 
 </dd></dl>
@@ -554,23 +558,27 @@ Interaction interface for this type of interaction.</p>
 <p>The ThingProperty interface implementation for ConsumedThing objects.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.consumed.interaction_map.ConsumedThingProperty.read">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.interaction_map.ConsumedThingProperty.read" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.interaction_map.ConsumedThingProperty.read" title="Link to this definition">¶</a></dt>
 <dd><p>The read() method will fetch the value of the Property.
+The optional options dict may hold the URI variables under “uriVariables”.
 A coroutine that yields the value or raises an error.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.consumed.interaction_map.ConsumedThingProperty.subscribe">
 <span class="sig-name descname"><span class="pre">subscribe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.interaction_map.ConsumedThingProperty.subscribe" title="Link to this definition">¶</a></dt>
-<dd><p>Subscribe to an stream of events emitted when the property value changes.</p>
+<dd><p>Subscribe to an stream of events emitted when the property value changes.
+The optional options keyword argument may hold the URI variables
+under “uriVariables”.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="wotpy.wot.consumed.interaction_map.ConsumedThingProperty.write">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.interaction_map.ConsumedThingProperty.write" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#wotpy.wot.consumed.interaction_map.ConsumedThingProperty.write" title="Link to this definition">¶</a></dt>
 <dd><p>The write() method will attempt to set the value of the
 Property specified in the value argument whose type SHOULD
 match the one specified by the type property.
+The optional options dict may hold the URI variables under “uriVariables”.
 A coroutine that yields on success or raises an error.</p>
 </dd></dl>
 

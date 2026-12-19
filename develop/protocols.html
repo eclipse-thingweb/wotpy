@@ -172,7 +172,7 @@
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
-      <label class="toc-overlay-icon toc-header-icon no-toc" for="__toc">
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
         <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
@@ -419,7 +419,7 @@
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
-          <label class="toc-overlay-icon toc-content-icon no-toc" for="__toc">
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
             <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
@@ -517,6 +517,28 @@
 </li>
 </ul>
 </div>
+<section id="uri-variables">
+<h2>URI variables<a class="headerlink" href="#uri-variables" title="Link to this heading">¶</a></h2>
+<p>When the <code class="docutils literal notranslate"><span class="pre">href</span></code> of a form of a consumed Thing is a URI template (see the
+<a class="reference external" href="https://www.w3.org/TR/wot-thing-description11/#form-uriVariables">uriVariables</a> section of the Thing Description
+specification and <a class="reference external" href="https://www.rfc-editor.org/rfc/rfc6570">RFC 6570</a>), the consumed Thing expands it with the values
+passed in <code class="docutils literal notranslate"><span class="pre">options[&quot;uriVariables&quot;]</span></code>, falling back to the defaults declared in the Thing Description. This applies to
+reading, writing and observing a Property, invoking an Action and subscribing to an Event. Variables without a value are
+left out of the request, and variables that the Thing Description does not declare raise a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Form href: http://&lt;host&gt;:&lt;port&gt;/&lt;thing_name&gt;/property/level{?id}</span>
+<span class="k">await</span> <span class="n">consumed_thing</span><span class="o">.</span><span class="n">properties</span><span class="p">[</span><span class="s2">"level"</span><span class="p">]</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"uriVariables"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"water"</span><span class="p">}})</span>
+<span class="c1"># GET http://&lt;host&gt;:&lt;port&gt;/&lt;thing_name&gt;/property/level?id=water</span>
+
+<span class="c1"># Form href: http://&lt;host&gt;:&lt;port&gt;/&lt;thing_name&gt;/action/scale/{factor}</span>
+<span class="k">await</span> <span class="n">consumed_thing</span><span class="o">.</span><span class="n">actions</span><span class="p">[</span><span class="s2">"scale"</span><span class="p">]</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="p">{</span><span class="s2">"uriVariables"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"factor"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}})</span>
+<span class="c1"># POST http://&lt;host&gt;:&lt;port&gt;/&lt;thing_name&gt;/action/scale/3</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">read_all_properties</span></code> and the other calls that handle several Properties do not expand URI templates this way.</p>
+</div>
+</section>
 </section>
 
         </article>
@@ -566,8 +588,27 @@
         
       </footer>
     </div>
-    <aside class="toc-drawer no-toc">
+    <aside class="toc-drawer">
       
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Protocol Bindings</a><ul>
+<li><a class="reference internal" href="#uri-variables">URI variables</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
       
       
     </aside>
