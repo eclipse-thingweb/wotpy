@@ -2,6 +2,7 @@
 
 # Copyright (c) 2018 CTIC Centro Tecnologico
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -137,20 +138,21 @@ class ExposedThingProperty:
 
         return getattr(self._exposed_thing.thing.properties[self._name], name)
 
-    async def read(self):
+    async def read(self, options=None):
         """The get() method will fetch the value of the Property.
+        The optional options dict may hold the URI variables under "uriVariables".
         A coroutine that yields the value or raises an error."""
 
-        value = await self._exposed_thing.read_property(self._name)
+        value = await self._exposed_thing.read_property(self._name, options=options)
         return value
 
-    async def write(self, value):
+    async def write(self, value, options=None):
         """The set() method will attempt to set the value of the
         Property specified in the value argument whose type SHOULD
         match the one specified by the type property.
         A coroutine that yields on success or raises an error."""
 
-        await self._exposed_thing.write_property(self._name, value)
+        await self._exposed_thing.write_property(self._name, value, options=options)
 
     def subscribe(self, *args, **kwargs):
         """Subscribe to an stream of events emitted when the property value changes."""
@@ -181,12 +183,12 @@ class ExposedThingAction:
 
         return getattr(self._exposed_thing.thing.actions[self._name], name)
 
-    async def invoke(self, *args):
+    async def invoke(self, *args, options=None):
         """The run() method when invoked, starts the Action interaction
         with the input value provided by the inputValue argument."""
 
         input_value = args[0] if len(args) else None
-        result = await self._exposed_thing.invoke_action(self._name, input_value)
+        result = await self._exposed_thing.invoke_action(self._name, input_value, options=options)
         return result
 
 

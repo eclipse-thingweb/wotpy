@@ -47,9 +47,11 @@ class ActionInvokeHandler(BaseHandler):
         if not valid_creds:
             handler_utils.request_auth(self, self._server.security_scheme, thing_name)
         else:
+            action = exposed_thing.actions[name]
+            options = handler_utils.uri_variable_options(self, action)
             input_value = handler_utils.parse_json_body(self)
             try:
-                result = await exposed_thing.actions[name].invoke(input_value)
+                result = await action.invoke(input_value, options=options)
                 self.write(json.dumps(result))
                 self.set_header('Content-Type', 'application/json')
             except Exception as ex:

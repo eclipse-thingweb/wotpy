@@ -2,6 +2,7 @@
 
 # Copyright (c) 2018 CTIC Centro Tecnologico
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -114,7 +115,7 @@ async def websocket_server():
         {"input": {"type": "string"}, "output": {"type": "string"}}
     )
 
-    def async_lower(input_value):
+    def async_lower(input_value, options):
         loop = asyncio.get_running_loop()
         return loop.run_in_executor(None, lambda x: time.sleep(0.1) or x.lower(), input_value)
 
@@ -221,7 +222,7 @@ async def websocket_servient():
     exposed_thing = wot.produce(td.to_str())
     exposed_thing.expose()
 
-    async def action_handler(parameters):
+    async def action_handler(parameters, options):
         input_value = parameters.get("input")
         arg_b = input_value.get("arg_b") or uuid.uuid4().hex
         return(input_value.get("arg_a") + arg_b)

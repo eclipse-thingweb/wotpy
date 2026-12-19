@@ -46,11 +46,14 @@ class AllPropertiesReadWriteHandler(RequestHandler):
         if not valid_creds:
             handler_utils.request_auth(self, self._server.security_scheme, thing_name)
         else:
+            options = handler_utils.thing_uri_variable_options(
+                self, exposed_thing.thing, ignored=("properties",))
             names = self.get_query_argument("properties", None)
             try:
                 value = (
-                    await exposed_thing.handle_read_multiple_properties(names.split(","))
-                    if names else await exposed_thing.handle_read_all_properties()
+                    await exposed_thing.handle_read_multiple_properties(
+                        names.split(","), options=options)
+                    if names else await exposed_thing.handle_read_all_properties(options=options)
                 )
             except KeyError as ex:
                 raise HTTPError(status_code=404, reason=str(ex))
@@ -72,13 +75,14 @@ class AllPropertiesReadWriteHandler(RequestHandler):
         if not valid_creds:
             handler_utils.request_auth(self, self._server.security_scheme, thing_name)
         else:
+            options = handler_utils.thing_uri_variable_options(self, exposed_thing.thing)
             try:
                 values = json.loads(self.request.body)
             except (TypeError, json.JSONDecodeError) as ex:
                 raise HTTPError(status_code=400, reason=f"Error decoding JSON: {str(ex)}")
 
             try:
-                await exposed_thing.handle_write_multiple_properties(values)
+                await exposed_thing.handle_write_multiple_properties(values, options=options)
             except KeyError as ex:
                 raise HTTPError(status_code=404, reason=str(ex))
             except PermissionError as ex:

@@ -158,7 +158,7 @@ class ExposedThing:
 
         return interaction
 
-    def _default_retrieve_property_handler(self, property_name):
+    def _default_retrieve_property_handler(self, property_name, options=None):
         """Default handler for property reads."""
 
         loop = asyncio.get_running_loop()
@@ -169,7 +169,7 @@ class ExposedThing:
 
         return future_read
 
-    def _default_update_property_handler(self, property_name, value):
+    def _default_update_property_handler(self, property_name, value, options=None):
         """Default handler for onUpdateProperty."""
 
         loop = asyncio.get_running_loop()
@@ -180,7 +180,7 @@ class ExposedThing:
 
         return future_write
 
-    def _default_invoke_action_handler(self, parameters):
+    def _default_invoke_action_handler(self, parameters, options=None):
         """Default handler for onInvokeAction."""
 
         loop = asyncio.get_running_loop()
@@ -239,7 +239,17 @@ class ExposedThing:
 
         self._events_stream.on_next(emitted_event)
 
-    async def read_property(self, name):
+    @staticmethod
+    def _handler_options(options):
+        """Returns the options dict passed as the last argument to every handler.
+        The URI variables are under "uriVariables" and are empty if there are none."""
+
+        options = dict(options or {})
+        options["uriVariables"] = dict(options.get("uriVariables") or {})
+
+        return options
+
+    async def read_property(self, name, options=None):
         """Takes the Property name as the name argument, then requests from
         the underlying platform and the Protocol Bindings to retrieve the
         Property on the remote Thing and return the result. Returns a Future
@@ -250,7 +260,7 @@ class ExposedThing:
         handler = self._handlers.get(self.HandlerKeys.RETRIEVE_PROPERTY, {}).get(proprty, None)
 
         if handler:
-            value = await handler()
+            value = await handler(self._handler_options(options))
         else:
             value = await self._default_retrieve_property_handler(name)
 
@@ -261,17 +271,19 @@ class ExposedThing:
 
         return await self.handle_read_all_properties()
 
-    async def handle_read_all_properties(self):
-        """Reads every property that is exposed for external reading."""
+    async def handle_read_all_properties(self, options=None):
+        """Reads every property that is exposed for external reading.
+        The options are passed to the handler of each property."""
 
         names = [
             name for name, prop in self.thing.properties.items()
             if not prop.data_schema.write_only
         ]
-        return await self.handle_read_multiple_properties(names)
+        return await self.handle_read_multiple_properties(names, options=options)
 
-    async def handle_read_multiple_properties(self, property_names):
-        """Reads a validated collection of externally readable properties."""
+    async def handle_read_multiple_properties(self, property_names, options=None):
+        """Reads a validated collection of externally readable properties.
+        The options are passed to the handler of each property."""
 
         if not isinstance(property_names, (list, tuple)):
             raise TypeError("Property names must be a list")
@@ -287,11 +299,12 @@ class ExposedThing:
                 raise KeyError("Unknown property: {}".format(name))
             if prop.data_schema.write_only:
                 raise PermissionError("Property is write-only: {}".format(name))
-            properties[name] = await self.read_property(name)
+            properties[name] = await self.read_property(name, options=options)
         return properties
 
-    async def handle_write_all_properties(self, values):
-        """Updates all properties using values supplied by an external request."""
+    async def handle_write_all_properties(self, values, options=None):
+        """Updates all properties using values supplied by an external request.
+        The options are passed to the handler of each property."""
 
         if not isinstance(values, dict):
             raise TypeError("Property values must be a dictionary")
@@ -302,17 +315,18 @@ class ExposedThing:
         ]
         if set(values) != set(names):
             raise ValueError("All writable property values are required")
-        await self.handle_write_multiple_properties(values)
+        await self.handle_write_multiple_properties(values, options=options)
 
-    async def handle_write_multiple_properties(self, values):
-        """Updates a validated collection of externally writable properties."""
+    async def handle_write_multiple_properties(self, values, options=None):
+        """Updates a validated collection of externally writable properties.
+        The options are passed to the handler of each property."""
 
         if not isinstance(values, dict):
             raise TypeError("Property values must be a dictionary")
         for name, value in values.items():
-            await self.handle_write_property(name, value)
+            await self.handle_write_property(name, value, options=options)
 
-    async def handle_write_property(self, name, value):
+    async def handle_write_property(self, name, value, options=None):
         """Function that gets called from protocol servers to handle external write
         requests. In contrast to internal writes that are allowed on readOnly properties,
         external property writes fail."""
@@ -322,9 +336,9 @@ class ExposedThing:
         if not proprty.writable:
             raise TypeError("Property is non-writable: {}".format(name))
 
-        await proprty.write(value)
+        await proprty.write(value, options=options)
 
-    async def write_property(self, name, value):
+    async def write_property(self, name, value, options=None):
         """Takes the Property name as the name argument and the new value as the
         value argument, then requests from the underlying platform and the Protocol
         Bindings to update the Property on the remote Thing and return the result.
@@ -335,13 +349,13 @@ class ExposedThing:
         handler = self._handlers.get(self.HandlerKeys.UPDATE_PROPERTY, {}).get(proprty, None)
 
         if handler:
-            await handler(value)
+            await handler(value, self._handler_options(options))
         else:
             await self._default_update_property_handler(name, value)
 
         self._emit_property_change_event(name, value)
 
-    async def invoke_action(self, name, input_value=None):
+    async def invoke_action(self, name, input_value=None, options=None):
         """Invokes an Action with the given parameters and yields with the invocation result."""
 
         action = self.thing.actions[name]
@@ -350,7 +364,7 @@ class ExposedThing:
             handler_type=self.HandlerKeys.INVOKE_ACTION,
             interaction=action)
 
-        result = await handler(input_value)
+        result = await handler(input_value, self._handler_options(options))
 
         event_init = ActionInvocationEventInit(action_name=name, return_value=result)
         emitted_event = ActionInvocationEmittedEvent(init=event_init)

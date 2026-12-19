@@ -2,6 +2,7 @@
 
 # Copyright (c) 2017 CTIC Centro Tecnologico
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -146,19 +147,19 @@ async def test_invoke_action(exposed_thing, action_fragment):
 
     thread_executor = ThreadPoolExecutor(max_workers=1)
 
-    def upper_thread(input_value):
+    def upper_thread(input_value, options):
         return asyncio.wrap_future(
             thread_executor.submit(lambda x: time.sleep(0.1) or str(x).upper(), input_value))
 
-    def upper(input_value):
+    def upper(input_value, options):
         loop = asyncio.get_running_loop()
         return loop.run_in_executor(None, lambda x: time.sleep(0.1) or str(x).upper(), input_value)
 
-    async def lower(input_value):
+    async def lower(input_value, options):
         await asyncio.sleep(0)
         return str(input_value).lower()
 
-    def title(input_value):
+    def title(input_value, options):
         loop = asyncio.get_running_loop()
         future = loop.create_future()
         future.set_result(input_value.title())
@@ -195,7 +196,7 @@ async def test_invoke_action_undefined_handler(exposed_thing, action_fragment):
         with pytest.raises(NotImplementedError):
             await exposed_thing.invoke_action(action_name)
 
-        async def dummy_func(input_value):
+        async def dummy_func(input_value, options):
             assert input_value is None
             return True
 
@@ -402,7 +403,7 @@ async def test_thing_property_getters(exposed_thing, property_fragment):
 async def test_thing_action_run(exposed_thing):
     """Actions can be invoked on ExposedThings using the map-like interface."""
 
-    async def lower(input_value):
+    async def lower(input_value, options):
         return str(input_value).lower()
 
     async def test_coroutine():
@@ -494,7 +495,7 @@ async def test_set_property_read_handler(exposed_thing, property_fragment):
 
     const_prop_value = Faker().sentence()
 
-    async def read_handler():
+    async def read_handler(options):
         return const_prop_value
 
     async def test_coroutine():
@@ -508,12 +509,75 @@ async def test_set_property_read_handler(exposed_thing, property_fragment):
 
 
 @pytest.mark.asyncio
+async def test_handlers_always_get_options(exposed_thing, property_fragment, action_fragment):
+    """Read, write and action handlers get the options as their last argument,
+    with an empty uriVariables dict when the caller passes none."""
+
+    calls = []
+
+    async def read_handler(options):
+        calls.append(("read", options))
+        return "value"
+
+    async def write_handler(value, options):
+        calls.append(("write", value, options))
+
+    async def action_handler(input_value, options):
+        calls.append(("invoke", input_value, options))
+        return input_value
+
+    async def test_coroutine():
+        prop_name = Faker().pystr()
+        action_name = Faker().pystr()
+        exposed_thing.add_property(prop_name, property_fragment)
+        exposed_thing.add_action(action_name, action_fragment)
+        exposed_thing.set_property_read_handler(prop_name, read_handler)
+        exposed_thing.set_property_write_handler(prop_name, write_handler)
+        exposed_thing.set_action_handler(action_name, action_handler)
+
+        await exposed_thing.read_property(prop_name)
+        await exposed_thing.write_property(prop_name, "new")
+        await exposed_thing.invoke_action(action_name, "in")
+
+        options = {"uriVariables": {"id": "x"}}
+        await exposed_thing.properties[prop_name].read(options=options)
+        await exposed_thing.properties[prop_name].write("new", options=options)
+        await exposed_thing.actions[action_name].invoke("in", options=options)
+
+        empty = {"uriVariables": {}}
+        assert calls == [
+            ("read", empty), ("write", "new", empty), ("invoke", "in", empty),
+            ("read", options), ("write", "new", options), ("invoke", "in", options),
+        ]
+
+    await run_test_coroutine(test_coroutine)
+
+
+@pytest.mark.asyncio
+async def test_default_handlers_accept_options(exposed_thing, property_fragment, action_fragment):
+    """The default read, write and action handlers take the options like custom ones do."""
+
+    async def test_coroutine():
+        prop_name = Faker().pystr()
+        exposed_thing.add_property(prop_name, property_fragment)
+        options = {"uriVariables": {"id": "x"}}
+
+        await exposed_thing.write_property(prop_name, "new", options=options)
+        assert await exposed_thing.read_property(prop_name, options=options) == "new"
+        assert await exposed_thing._default_retrieve_property_handler(prop_name, options) == "new"
+        await exposed_thing._default_update_property_handler(prop_name, "other", options)
+        assert await exposed_thing.read_property(prop_name) == "other"
+
+    await run_test_coroutine(test_coroutine)
+
+
+@pytest.mark.asyncio
 async def test_set_property_write_handler(exposed_thing, property_fragment):
     """Write handlers can be defined for ExposedThing property interactions."""
 
     prop_history = []
 
-    async def write_handler(value):
+    async def write_handler(value, options):
         await asyncio.sleep(0)
         prop_history.append(value)
 

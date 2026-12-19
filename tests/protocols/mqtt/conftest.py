@@ -2,6 +2,7 @@
 
 # Copyright (c) 2018 CTIC Centro Tecnologico
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -86,7 +87,7 @@ async def mqtt_server(request):
 
     action_name = uuid.uuid4().hex
 
-    async def handler(input_value):
+    async def handler(input_value, options):
         await asyncio.sleep(random.random() * 0.1)
         return("{:f}".format(input_value))
 
@@ -164,7 +165,7 @@ async def mqtt_servient():
     exposed_thing = wot.produce(td.to_str())
     exposed_thing.expose()
 
-    async def action_handler(input_value):
+    async def action_handler(input_value, options):
         return int(input_value) * 2
 
     exposed_thing.set_action_handler(action_name_01, action_handler)

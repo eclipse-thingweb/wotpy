@@ -40,6 +40,7 @@ from wotpy.protocols.http.handlers.action import ActionInvokeHandler
 from wotpy.protocols.http.handlers.event import EventObserverHandler
 from wotpy.protocols.http.handlers.property import PropertyObserverHandler, PropertyReadWriteHandler
 from wotpy.protocols.http.handlers.properties import AllPropertiesReadWriteHandler
+from wotpy.protocols.http.handlers.utils import declared_uri_variables
 from wotpy.protocols.server import BaseProtocolServer
 from wotpy.wot.enums import InteractionTypes, SecuritySchemeType
 from wotpy.wot.form import Form
@@ -154,6 +155,21 @@ class HTTPServer(BaseProtocolServer):
             ]
         )
 
+    @staticmethod
+    def _uri_template_expression(names):
+        """Returns the URI template expression for the given variable names,
+        or an empty string if there are none."""
+
+        names = list(names)
+        return "{{?{}}}".format(",".join(names)) if names else ""
+
+    @classmethod
+    def _uri_template_suffix(cls, interaction):
+        """Returns the URI template expression that lists the URI variables
+        declared for the given interaction, or an empty string if there are none."""
+
+        return cls._uri_template_expression(declared_uri_variables(interaction))
+
     def _build_forms_property(self, proprty, hostname):
         """Builds and returns the HTTP Form instances for the given Property interaction."""
 
@@ -164,6 +180,10 @@ class HTTPServer(BaseProtocolServer):
             proprty.thing.url_name,
             proprty.url_name
         )
+
+        suffix = self._uri_template_suffix(proprty)
+        href_observe = "{}/subscription{}".format(href_read_write, suffix)
+        href_read_write += suffix
 
         forms = []
         if not proprty.data_schema.write_only:
@@ -185,8 +205,6 @@ class HTTPServer(BaseProtocolServer):
 
         form_read_write = forms
 
-        href_observe = "{}/subscription".format(href_read_write)
-
         form_observe = Form(
             interaction=proprty,
             protocol=self.protocol,
@@ -206,7 +224,7 @@ class HTTPServer(BaseProtocolServer):
             self.form_port,
             action.thing.url_name,
             action.url_name
-        )
+        ) + self._uri_template_suffix(action)
 
         form_invoke = Form(
             interaction=action,
@@ -227,7 +245,7 @@ class HTTPServer(BaseProtocolServer):
             self.form_port,
             event.thing.url_name,
             event.url_name
-        )
+        ) + self._uri_template_suffix(event)
 
         form_observe = Form(
             interaction=event,
@@ -260,6 +278,7 @@ class HTTPServer(BaseProtocolServer):
 
         href_all_properties = "{}://{}:{}/{}/properties".format(
             self.scheme, hostname.rstrip("/").lstrip("/"), self.form_port, thing.url_name)
+        href_all_properties += self._uri_template_expression(thing.uri_variables or {})
 
         readable = any(not prop.data_schema.write_only for prop in thing.properties.values())
         writable = any(not prop.data_schema.read_only for prop in thing.properties.values())
