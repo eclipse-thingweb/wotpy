@@ -61,6 +61,7 @@ These bindings are built on top of the following dependencies, which are instrum
 | Modbus binding      | [pymodbus-dev/pymodbus](https://github.com/pymodbus-dev/pymodbus)            | ✔️     | -      |
 
 ## Installation
+
 Install wotpy using pip:
 ```sh
 pip install wotpy
@@ -104,14 +105,14 @@ Using `pip`:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -U -e ".[dev,docs,tests]"
+.venv/bin/pip install -U -e ".[docs,tests]"
 ```
 
 Using `uv`:
 
 ```sh
 uv venv .venv
-uv sync --extra dev --extra docs --extra tests
+uv sync --extra docs --extra tests
 ```
 
 ### Building the documentation
@@ -119,6 +120,7 @@ uv sync --extra dev --extra docs --extra tests
 The docs are built with [Sphinx](https://www.sphinx-doc.org/) and the [Furo](https://pradyunsg.me/furo/) theme, installed with the development dependencies above.
 
 #### Current documentation
+
 From the `docs/` directory:
 
 ```sh
@@ -128,6 +130,7 @@ make html
 To preview, open `_build/html/index.html` in a browser.
 
 #### Multiple version documentation
+
 From the `docs/` directory:
 
 ```sh
@@ -149,10 +152,15 @@ Replace `<version>` with the Python version you want to test. The task starts th
 
 ## Publishing New Versions
 
-You should use the `version.sh` file and not change any versions anywhere manually.
-Running `version.sh minor` will bump the minor version, push the tags and update the master branch and also trigger the release.
-Make sure to clear the `.venv` environment and reinstall the packages before publishing.
+⚠️ Do not change any versions manually. Releases are triggered by pushing a version tag.
+The package version is derived from the tag by setuptools-scm at build time. `wotpy/__version__.py` is only a fallback that gets regenerated on every build. So, never edit it by hand.
+Run:
+```shell
+task version VERSION=vX.Y.Z
+```
+or
+```shell
+./version.sh vX.Y.Z
+```
+on a clean `develop` branch. This will create the annotated tag `vX.Y.Z` and push it, which triggers the `Publish to PyPI` workflow.
 An unclean tree will fail the script, i.e. the develop branch must be in a clean state first.
-
-Note: This can be only used by those who have force push rights to the develop branch. See [here](https://github.com/eclipse-thingweb/wotpy/issues/39).
-
