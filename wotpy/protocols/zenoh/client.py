@@ -27,7 +27,6 @@ Classes that contain the client logic for the Zenoh protocol.
 """
 
 import asyncio
-import copy
 import json
 import logging
 import pprint
@@ -52,35 +51,33 @@ from wotpy.wot.events import (EmittedEvent, PropertyChangeEmittedEvent,
                               PropertyChangeEventInit)
 
 
+class _TopicState:
+    """Holds all the state for a topic subscription on a router."""
+
+    def __init__(self):
+        self.subscriber = None
+        self.messages = []
+        self.condition = asyncio.Condition()
+        self.refcount = 0
+
+
 class ZenohClient(BaseProtocolClient):
     """Implementation of the protocol client interface for the Zenoh protocol."""
 
-    DELIVER_TERMINATE_LOOP_SLEEP_SECS = 0.1
-    SLEEP_SECS_DELIVER_ERR = 1.0
-
-    DEFAULT_DELIVER_TIMEOUT_SECS = 1
     DEFAULT_MSG_WAIT_TIMEOUT_SECS = 5
     DEFAULT_MSG_TTL_SECS = 15
-    DEFAULT_STOP_LOOP_TIMEOUT_SECS = 60
 
     def __init__(self,
-                 deliver_timeout_secs=DEFAULT_DELIVER_TIMEOUT_SECS,
                  msg_wait_timeout_secs=DEFAULT_MSG_WAIT_TIMEOUT_SECS,
                  msg_ttl_secs=DEFAULT_MSG_TTL_SECS,
-                 timeout_default=DEFAULT_MSG_WAIT_TIMEOUT_SECS,
-                 stop_loop_timeout_secs=DEFAULT_STOP_LOOP_TIMEOUT_SECS):
-        self._deliver_timeout_secs = deliver_timeout_secs
+                 timeout_default=DEFAULT_MSG_WAIT_TIMEOUT_SECS):
         self._msg_wait_timeout_secs = msg_wait_timeout_secs
         self._msg_ttl_secs = msg_ttl_secs
         self._timeout_default = timeout_default
-        self._stop_loop_timeout_secs = stop_loop_timeout_secs
-        self._deliver_stop_events = {}
-        self._msg_conditions = {}
         self._session = {}
         self._session_locks = {}
-        self._subscribers = {}
-        self._messages = {}
-        self._topics = {}
+        self._topic_states = {}
+        self._lock_subscribers = asyncio.Lock()
         self._logr = logging.getLogger(__name__)
 
     def _session_lock(self, router_url):
@@ -138,28 +135,26 @@ class ZenohClient(BaseProtocolClient):
     async def _new_message(self, router_url, msg, topic):
         """Adds the message to the internal queue and notifies all topic listeners."""
 
-        assert router_url in self._msg_conditions, "Unknown router in conditions"
-        assert topic in self._msg_conditions[router_url], "Unknown topic"
+        state = self._topic_states.get(router_url, {}).get(topic)
 
-        if router_url not in self._messages:
-            self._messages[router_url] = {}
+        if state is None:
+            self._logr.warning(
+                "Received message for unknown topic: {}".format(topic))
+            return
 
-        if topic not in self._messages[router_url]:
-            self._messages[router_url][topic] = []
-
-        self._messages[router_url][topic].append({
+        state.messages.append({
             "id": uuid.uuid4().hex,
             "data": json.loads(msg),
             "time": time.time()
         })
 
-        async with self._msg_conditions[router_url][topic]:
-            self._msg_conditions[router_url][topic].notify_all()
+        async with state.condition:
+            state.condition.notify_all()
 
         self._clean_messages(router_url)
 
     async def _deliver(self, router_url, msg, topic):
-        """Loop that receives the messages from the router."""
+        """Handles a message received from the router."""
 
         assert router_url in self._session
 
@@ -170,35 +165,36 @@ class ZenohClient(BaseProtocolClient):
                 "Error processing message: {}".format(ex),
                 exc_info=True)
 
-    async def _stop_deliver_loop(self, router_url, topic):
-        """Asks the message delivery loop to stop gracefully."""
+    async def _release_topic(self, router_url, topic):
+        """Releases a reference to the subscription on the given topic.
+        The subscriber and its message state are torn down when the last
+        reference is released."""
 
-        try:
-            self._subscribers[router_url][topic].undeclare()
-        except KeyError:
-            pass
+        async with self._lock_subscribers:
+            topics = self._topic_states.get(router_url, {})
+            state = topics.get(topic)
 
-    async def _disconnect_client(self, router_url, topic):
-        """Cleans all resources."""
+            if state is None:
+                return
 
-        try:
-            self._logr.debug(
-                "Stopping message delivery loop: {}".format(router_url))
-            await self._stop_deliver_loop(router_url, topic)
-        except Exception as ex:
-            self._logr.warning(
-                "Error stopping deliver loop: {}".format(ex),
-                exc_info=True)
+            state.refcount -= 1
+            if state.refcount:
+                return
 
-        self._subscribers[router_url].pop(topic, None)
-        if self._subscribers[router_url]:
-            return
+            try:
+                self._logr.debug(
+                    "Undeclaring subscriber for topic: {}".format(topic))
+                state.subscriber.undeclare()
+            except Exception as ex:
+                self._logr.warning(
+                    "Error undeclaring subscriber: {}".format(ex),
+                    exc_info=True)
 
-        # The session itself is left open for reuse and closed on close()
-        self._subscribers.pop(router_url, None)
-        self._messages.pop(router_url, None)
-        self._msg_conditions.pop(router_url, None)
-        self._topics.pop(router_url, None)
+            topics.pop(topic, None)
+
+            if not topics:
+                # The session itself is left open for reuse and closed on close()
+                self._topic_states.pop(router_url, None)
 
     async def _subscribe(self, router_url, topic):
         """Subscribes to a topic."""
@@ -213,24 +209,28 @@ class ZenohClient(BaseProtocolClient):
             coro = self._deliver(router_url, msg, topic)
             asyncio.run_coroutine_threadsafe(coro, loop)
 
-        if router_url not in self._session:
-            return
+        async with self._lock_subscribers:
+            if router_url not in self._session:
+                return
 
-        if router_url not in self._msg_conditions:
-            self._msg_conditions[router_url] = {}
+            topics = self._topic_states.setdefault(router_url, {})
+            state = topics.get(topic)
 
-        if topic not in self._msg_conditions[router_url]:
-            self._msg_conditions[router_url][topic] = \
-                asyncio.Condition()
+            if state is not None:
+                state.refcount += 1
+                return
 
-        if router_url not in self._topics:
-            self._topics[router_url] = set()
+            state = _TopicState()
+            topics[topic] = state
 
-        self._topics[router_url].add((topic))
-
-        if router_url not in self._subscribers:
-            self._subscribers[router_url] = {}
-        self._subscribers[router_url][topic] = self._session[router_url].declare_subscriber(topic, listener)
+            try:
+                state.subscriber = self._session[router_url].declare_subscriber(topic, listener)
+                state.refcount = 1
+            except Exception:
+                topics.pop(topic, None)
+                if not topics:
+                    self._topic_states.pop(router_url, None)
+                raise
 
     async def _publish(self, router_url, topic, payload):
         """Publishes a message with the given payload in a topic."""
@@ -244,13 +244,12 @@ class ZenohClient(BaseProtocolClient):
         """Returns a generator that yields the messages in the
         delivered messages queue for the given topic."""
 
-        if router_url not in self._messages:
+        state = self._topic_states.get(router_url, {}).get(topic)
+
+        if state is None:
             return
 
-        if topic not in self._messages[router_url]:
-            return
-
-        for msg in self._messages[router_url][topic]:
+        for msg in state.messages:
             is_on_time = from_time is None or msg["time"] >= from_time
             is_ignored = ignore_ids is not None and msg["id"] in ignore_ids
 
@@ -260,17 +259,18 @@ class ZenohClient(BaseProtocolClient):
     def _clean_messages(self, router_url):
         """Removes the messages that have expired according to the TTL."""
 
-        if router_url not in self._messages:
+        topics = self._topic_states.get(router_url)
+
+        if topics is None:
             return
 
         now = time.time()
 
-        self._messages[router_url] = {
-            topic: [
-                msg for msg in self._messages[router_url][topic]
+        for state in topics.values():
+            state.messages = [
+                msg for msg in state.messages
                 if (now - msg["time"]) < self._msg_ttl_secs
-            ] for topic in self._messages[router_url]
-        }
+            ]
 
     def _next_match(self, router_url, topic, func):
         """Returns the first message match in the internal messages queue or None."""
@@ -286,14 +286,14 @@ class ZenohClient(BaseProtocolClient):
     async def _wait_on_message(self, router_url, topic):
         """Waits for the arrival of a message in the given topic."""
 
-        assert router_url in self._msg_conditions, "Unknown router URL"
-        assert topic in self._msg_conditions[router_url], "Unknown topic"
+        state = self._topic_states.get(router_url, {}).get(topic)
+
+        assert state is not None, "Unknown topic"
 
         try:
             await asyncio.wait_for(
-                self._wait_condition(
-                    self._msg_conditions[router_url][topic]),
-                    timeout=self._msg_wait_timeout_secs)
+                self._wait_condition(state.condition),
+                timeout=self._msg_wait_timeout_secs)
         except asyncio.TimeoutError:
             pass
 
@@ -406,7 +406,7 @@ class ZenohClient(BaseProtocolClient):
                 else:
                     return msg_data.get("result")
         finally:
-            await self._disconnect_client(router_url, topic_result)
+            await self._release_topic(router_url, topic_result)
 
     async def write_property(self, td, name, value, timeout=None, wait_ack=True):
         """Updates the value of a Property on a remote Thing.
@@ -469,7 +469,7 @@ class ZenohClient(BaseProtocolClient):
 
                 await self._wait_on_message(router_url, topic_ack)
         finally:
-            await self._disconnect_client(router_url, topic_ack)
+            await self._release_topic(router_url, topic_ack)
 
     async def read_property(self, td, name, timeout=None):
         """Reads the value of a Property on a remote Thing.
@@ -508,14 +508,14 @@ class ZenohClient(BaseProtocolClient):
 
         if not replies:
             raise ClientRequestTimeout
-        
+
         reply = replies[0]
         if reply.ok is None:
             raise RuntimeError("Zenoh property read: Invalid reply format")
         elif not reply.ok:
             err_text = reply.err.payload.to_string() if reply.err is not None else "Unknown error"
             raise RuntimeError(f"Zenoh property read error: {err_text}")
-        
+
         return json.loads(reply.ok.payload.to_string()).get("value")
 
     async def read_all_properties(self, td, timeout=None, options=None, form=None):
@@ -620,7 +620,7 @@ class ZenohClient(BaseProtocolClient):
 
                 await self._wait_on_message(router_url, topic_ack)
         finally:
-            await self._disconnect_client(router_url, topic_ack)
+            await self._release_topic(router_url, topic_ack)
 
     def _build_subscribe(self, router_url, topic, next_item_builder):
         """Builds the subscribe function that should be passed when
@@ -632,7 +632,7 @@ class ZenohClient(BaseProtocolClient):
 
             state = {}
 
-            async def deliver_message(sample, observer):
+            async def deliver_message(sample):
                 msg_data = json.loads(sample.payload.to_string())
                 try:
                     next_item = next_item_builder(msg_data)
@@ -646,7 +646,7 @@ class ZenohClient(BaseProtocolClient):
                 loop = asyncio.get_running_loop()
 
                 def listener(sample):
-                    coro = deliver_message(sample, observer)
+                    coro = deliver_message(sample)
                     asyncio.run_coroutine_threadsafe(coro, loop)
 
                 session = await self._init_client(router_url)
@@ -654,23 +654,30 @@ class ZenohClient(BaseProtocolClient):
                 self._logr.debug("Subscribing on <{}> to {}".format(router_url, topic))
                 state["subscriber"] = session.declare_subscriber(topic, listener)
 
-                # Infinite loop that sleeps to keep the Zenoh subscription alive
-                while True:
-                    await asyncio.sleep(5000)
+                # Waits until the task is cancelled on unsubscribe, so the
+                # observer is not completed while the subscription is active.
+                await asyncio.Event().wait()
 
             def unsubscribe():
-                """Undeclares the subscriber and stops the message delivering loop."""
+                """Cancels the delivery task and undeclares the subscriber."""
+
+                state["task"].cancel()
 
                 async def disconnect():
+                    subscriber = state.get("subscriber")
+
+                    if subscriber is None:
+                        return
+
                     try:
-                        state["subscriber"].undeclare()
+                        subscriber.undeclare()
                     except Exception as ex:
                         self._logr.warning(
                             "Subscription disconnection error: {}".format(ex))
 
                 asyncio.create_task(disconnect())
 
-            asyncio.create_task(callback())
+            state["task"] = asyncio.create_task(callback())
 
             return unsubscribe
 

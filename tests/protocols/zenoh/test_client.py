@@ -25,6 +25,7 @@
 import asyncio
 import random
 import time
+import uuid
 
 import pytest
 from faker import Faker
@@ -42,9 +43,10 @@ from tests.protocols.helpers import \
     client_test_invoke_action, \
     client_test_invoke_action_error
 from tests.protocols.zenoh.router import is_test_router_online, ROUTER_SKIP_REASON
-from tests.utils import run_test_coroutine, DEFAULT_TIMEOUT_SECS
+from tests.utils import run_test_coroutine
 from wotpy.protocols.exceptions import ClientRequestTimeout
 from wotpy.protocols.zenoh.client import ZenohClient
+from wotpy.wot.dictionaries.interaction import ActionFragmentDict
 from wotpy.wot.td import ThingDescription
 
 pytestmark = pytest.mark.skipif(asyncio.run(is_test_router_online()) is False, reason=ROUTER_SKIP_REASON)
@@ -209,24 +211,45 @@ async def test_timeout_write_property(zenoh_servient):
 
 
 @pytest.mark.asyncio
-async def test_stop_timeout(zenoh_servient):
-    """Attempting to stop an unresponsive connection does not result in an indefinite wait."""
+async def test_concurrent_actions(zenoh_servient):
+    """A completed invocation must not remove another invocation's Zenoh listener."""
 
     exposed_thing = next(zenoh_servient.exposed_things)
-    prop_name = next(iter(exposed_thing.properties.keys()))
+    action_name = uuid.uuid4().hex
+    second_started = asyncio.Event()
+    release_second = asyncio.Event()
+
+    async def action_handler(value):
+        if value == 2:
+            second_started.set()
+            await release_second.wait()
+        return value * 10
+
+    exposed_thing.add_action(
+        action_name,
+        ActionFragmentDict({
+            "input": {"type": "number"},
+            "output": {"type": "number"}
+        }),
+        action_handler
+    )
+    zenoh_servient.refresh_forms()
     td = ThingDescription.from_thing(exposed_thing.thing)
+    client = ZenohClient()
 
-    timeout = random.random()
+    first = asyncio.create_task(client.invoke_action(td, action_name, 1, timeout=3))
+    second = asyncio.create_task(client.invoke_action(td, action_name, 2, timeout=3))
 
-    assert (timeout * 3) < DEFAULT_TIMEOUT_SECS
+    try:
+        await asyncio.wait_for(second_started.wait(), timeout=3)
+        assert await asyncio.wait_for(first, timeout=3) == 10
 
-    zenoh_mock = _build_zenoh_mock()
-
-    async def test_coroutine():
-        with patch('wotpy.protocols.zenoh.client.zenoh.open', new=zenoh_mock):
-            zenoh_client = ZenohClient(stop_loop_timeout_secs=timeout)
-
-            with pytest.raises(ClientRequestTimeout):
-                await zenoh_client.read_property(td, prop_name, timeout=timeout)
-
-    await run_test_coroutine(test_coroutine)
+        release_second.set()
+        assert await asyncio.wait_for(second, timeout=4) == 20
+    finally:
+        release_second.set()
+        for task in (first, second):
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(first, second, return_exceptions=True)
+        await client.close()
