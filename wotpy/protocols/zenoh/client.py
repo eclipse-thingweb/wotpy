@@ -107,10 +107,34 @@ class ZenohClient(BaseProtocolClient):
             loop = asyncio.get_running_loop()
 
             # zenoh.open performs a blocking handshake and must not run on the loop
-            self._session[router_url] = await loop.run_in_executor(
-                None, lambda: zenoh.open(config))
+            # asyncio.shield lets the caller be cancelled without stopping the open itself
+            open_future = loop.run_in_executor(None, lambda: zenoh.open(config))
 
-            return self._session[router_url]
+            try:
+                session = await asyncio.shield(open_future)
+            except asyncio.CancelledError:
+                # The caller was cancelled, but the open may still complete
+                # Close the session once it does so it is not leaked
+                def close_opened_session(future):
+                    if future.cancelled():
+                        return
+
+                    try:
+                        opened = future.result()
+                    except Exception:
+                        return
+
+                    try:
+                        loop.run_in_executor(None, opened.close)
+                    except RuntimeError:
+                        pass
+
+                open_future.add_done_callback(close_opened_session)
+                raise
+
+            self._session[router_url] = session
+
+            return session
 
     async def close(self):
         """Closes all the Zenoh sessions held by this client."""
@@ -119,6 +143,10 @@ class ZenohClient(BaseProtocolClient):
 
         for router_url in list(self._session.keys()):
             session = self._session.pop(router_url, None)
+
+            # Drop the subscription state so that a reopened session
+            # declares its subscribers again
+            self._topic_states.pop(router_url, None)
 
             if session is None:
                 continue
@@ -156,8 +184,6 @@ class ZenohClient(BaseProtocolClient):
     async def _deliver(self, router_url, msg, topic):
         """Handles a message received from the router."""
 
-        assert router_url in self._session
-
         try:
             await self._new_message(router_url, msg, topic)
         except Exception as ex:
@@ -171,8 +197,8 @@ class ZenohClient(BaseProtocolClient):
         reference is released."""
 
         async with self._lock_subscribers:
-            topics = self._topic_states.get(router_url, {})
-            state = topics.get(topic)
+            states_by_topic = self._topic_states.get(router_url, {})
+            state = states_by_topic.get(topic)
 
             if state is None:
                 return
@@ -190,9 +216,9 @@ class ZenohClient(BaseProtocolClient):
                     "Error undeclaring subscriber: {}".format(ex),
                     exc_info=True)
 
-            topics.pop(topic, None)
+            states_by_topic.pop(topic, None)
 
-            if not topics:
+            if not states_by_topic:
                 # The session itself is left open for reuse and closed on close()
                 self._topic_states.pop(router_url, None)
 
@@ -205,7 +231,8 @@ class ZenohClient(BaseProtocolClient):
         # create a different loop that creates overhead
         def listener(sample):
             msg = sample.payload.to_string()
-            topic = str(sample.key_expr)
+            # Deliver under the declared topic and not sample.key_expr
+            # key_expr may be a wildcard but we want the actual topic
             coro = self._deliver(router_url, msg, topic)
             asyncio.run_coroutine_threadsafe(coro, loop)
 
@@ -213,22 +240,22 @@ class ZenohClient(BaseProtocolClient):
             if router_url not in self._session:
                 return
 
-            topics = self._topic_states.setdefault(router_url, {})
-            state = topics.get(topic)
+            states_by_topic = self._topic_states.setdefault(router_url, {})
+            state = states_by_topic.get(topic)
 
             if state is not None:
                 state.refcount += 1
                 return
 
             state = _TopicState()
-            topics[topic] = state
+            states_by_topic[topic] = state
 
             try:
                 state.subscriber = self._session[router_url].declare_subscriber(topic, listener)
                 state.refcount = 1
             except Exception:
-                topics.pop(topic, None)
-                if not topics:
+                states_by_topic.pop(topic, None)
+                if not states_by_topic:
                     self._topic_states.pop(router_url, None)
                 raise
 
@@ -259,14 +286,14 @@ class ZenohClient(BaseProtocolClient):
     def _clean_messages(self, router_url):
         """Removes the messages that have expired according to the TTL."""
 
-        topics = self._topic_states.get(router_url)
+        states_by_topic = self._topic_states.get(router_url)
 
-        if topics is None:
+        if states_by_topic is None:
             return
 
         now = time.time()
 
-        for state in topics.values():
+        for state in states_by_topic.values():
             state.messages = [
                 msg for msg in state.messages
                 if (now - msg["time"]) < self._msg_ttl_secs
@@ -288,7 +315,11 @@ class ZenohClient(BaseProtocolClient):
 
         state = self._topic_states.get(router_url, {}).get(topic)
 
-        assert state is not None, "Unknown topic"
+        if state is None:
+            # The subscription is gone for example because close() was called during the operation
+            # If we don't sleep, we starve the event loop
+            await asyncio.sleep(self._msg_wait_timeout_secs)
+            return
 
         try:
             await asyncio.wait_for(
@@ -367,9 +398,12 @@ class ZenohClient(BaseProtocolClient):
         topic_invoke = parsed_href["topic"]
         topic_result = ActionZenohHandler.to_result_topic(topic_invoke)
 
+        subscribed = False
+
         try:
             await self._init_client(router_url)
             await self._subscribe(router_url, topic_result)
+            subscribed = True
 
             input_data = {
                 "id": uuid.uuid4().hex,
@@ -406,7 +440,8 @@ class ZenohClient(BaseProtocolClient):
                 else:
                     return msg_data.get("result")
         finally:
-            await self._release_topic(router_url, topic_result)
+            if subscribed:
+                await self._release_topic(router_url, topic_result)
 
     async def write_property(self, td, name, value, timeout=None, wait_ack=True):
         """Updates the value of a Property on a remote Thing.
@@ -429,9 +464,12 @@ class ZenohClient(BaseProtocolClient):
         topic_write = parsed_href_write["topic"]
         topic_ack = PropertyZenohHandler.to_write_ack_topic(topic_write)
 
+        subscribed = False
+
         try:
             await self._init_client(router_url)
             await self._subscribe(router_url, topic_ack)
+            subscribed = True
 
             write_data = {
                 "action": "write",
@@ -469,7 +507,8 @@ class ZenohClient(BaseProtocolClient):
 
                 await self._wait_on_message(router_url, topic_ack)
         finally:
-            await self._release_topic(router_url, topic_ack)
+            if subscribed:
+                await self._release_topic(router_url, topic_ack)
 
     async def read_property(self, td, name, timeout=None):
         """Reads the value of a Property on a remote Thing.
@@ -585,9 +624,12 @@ class ZenohClient(BaseProtocolClient):
         topic_write = parsed_href["topic"]
         topic_ack = PropertyZenohHandler.to_write_ack_topic(topic_write)
 
+        subscribed = False
+
         try:
             await self._init_client(router_url)
             await self._subscribe(router_url, topic_ack)
+            subscribed = True
 
             write_data = {
                 "action": "write",
@@ -620,7 +662,8 @@ class ZenohClient(BaseProtocolClient):
 
                 await self._wait_on_message(router_url, topic_ack)
         finally:
-            await self._release_topic(router_url, topic_ack)
+            if subscribed:
+                await self._release_topic(router_url, topic_ack)
 
     def _build_subscribe(self, router_url, topic, next_item_builder):
         """Builds the subscribe function that should be passed when

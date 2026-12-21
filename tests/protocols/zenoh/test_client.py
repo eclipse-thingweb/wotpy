@@ -220,9 +220,14 @@ async def test_concurrent_actions(zenoh_servient):
     release_second = asyncio.Event()
 
     async def action_handler(value):
-        if value == 2:
-            second_started.set()
-            await release_second.wait()
+        if value == 1:
+            # Wait for the second invocation to start
+            # to make sure they subscribe to the same topic concurrently
+            await second_started.wait()
+            return value * 10
+
+        second_started.set()
+        await release_second.wait()
         return value * 10
 
     exposed_thing.add_action(
@@ -253,3 +258,143 @@ async def test_concurrent_actions(zenoh_servient):
                 task.cancel()
         await asyncio.gather(first, second, return_exceptions=True)
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_cancel_before_subscribe(zenoh_servient):
+    """An invocation cancelled before subscribing must not release
+    another invocation's subscription on the same topic."""
+
+    exposed_thing = next(zenoh_servient.exposed_things)
+    action_name = uuid.uuid4().hex
+    action_started = asyncio.Event()
+    release_action = asyncio.Event()
+
+    async def action_handler(value):
+        action_started.set()
+        await release_action.wait()
+        return value * 10
+
+    exposed_thing.add_action(
+        action_name,
+        ActionFragmentDict({
+            "input": {"type": "number"},
+            "output": {"type": "number"}
+        }),
+        action_handler
+    )
+    zenoh_servient.refresh_forms()
+    td = ThingDescription.from_thing(exposed_thing.thing)
+    client = ZenohClient()
+
+    # Gate the session init of the second invocation so that it is
+    # guaranteed to be inside _init_client when it is cancelled
+    init_started = asyncio.Event()
+    init_release = asyncio.Event()
+    original_init_client = client._init_client
+    init_calls = 0
+
+    async def gated_init_client(router_url):
+        nonlocal init_calls
+        init_calls += 1
+
+        if init_calls > 1:
+            init_started.set()
+            await init_release.wait()
+
+        return await original_init_client(router_url)
+
+    client._init_client = gated_init_client
+
+    waiting = asyncio.create_task(client.invoke_action(td, action_name, 2, timeout=10))
+    tasks = [waiting]
+
+    try:
+        # The waiting invocation holds the subscription on the result topic
+        await asyncio.wait_for(action_started.wait(), timeout=3)
+
+        cancelled = asyncio.create_task(client.invoke_action(td, action_name, 1, timeout=10))
+        tasks.append(cancelled)
+
+        await asyncio.wait_for(init_started.wait(), timeout=3)
+        cancelled.cancel()
+        init_release.set()
+        await asyncio.gather(cancelled, return_exceptions=True)
+
+        # The cancelled invocation never acquired a reference, so the
+        # waiting invocation must still receive its result
+        release_action.set()
+        assert await asyncio.wait_for(waiting, timeout=5) == 20
+    finally:
+        release_action.set()
+        init_release.set()
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_reopen_after_close(zenoh_servient):
+    """A client can be used again after close(). The session and its
+    subscriptions are declared again on the new session."""
+
+    exposed_thing = next(zenoh_servient.exposed_things)
+    action_name = next(iter(exposed_thing.actions.keys()))
+    td = ThingDescription.from_thing(exposed_thing.thing)
+    client = ZenohClient()
+
+    assert await client.invoke_action(td, action_name, 5, timeout=3) == 10
+
+    await client.close()
+
+    assert await client.invoke_action(td, action_name, 5, timeout=3) == 10
+
+    await client.close()
+
+
+@pytest.mark.asyncio
+async def test_close_during_operation(zenoh_servient):
+    """Closing the client while an operation is in flight does not crash the
+    operation. It ends with the standard request timeout."""
+
+    exposed_thing = next(zenoh_servient.exposed_things)
+    action_name = uuid.uuid4().hex
+    action_started = asyncio.Event()
+    release_action = asyncio.Event()
+
+    async def action_handler(value):
+        action_started.set()
+        await release_action.wait()
+        return value * 10
+
+    exposed_thing.add_action(
+        action_name,
+        ActionFragmentDict({
+            "input": {"type": "number"},
+            "output": {"type": "number"}
+        }),
+        action_handler
+    )
+    zenoh_servient.refresh_forms()
+    td = ThingDescription.from_thing(exposed_thing.thing)
+    client = ZenohClient(msg_wait_timeout_secs=0.1)
+
+    waiting = asyncio.create_task(client.invoke_action(td, action_name, 2, timeout=1))
+
+    try:
+        await asyncio.wait_for(action_started.wait(), timeout=3)
+
+        await client.close()
+        release_action.set()
+
+        with pytest.raises(ClientRequestTimeout):
+            await asyncio.wait_for(waiting, timeout=5)
+    finally:
+        release_action.set()
+
+        if not waiting.done():
+            waiting.cancel()
+
+        await asyncio.gather(waiting, return_exceptions=True)
