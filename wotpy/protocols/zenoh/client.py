@@ -137,28 +137,30 @@ class ZenohClient(BaseProtocolClient):
             return session
 
     async def close(self):
-        """Closes all the Zenoh sessions held by this client."""
+        """Closes all sessions, waiting for any pending session creation."""
 
         loop = asyncio.get_running_loop()
 
-        for router_url in list(self._session.keys()):
-            session = self._session.pop(router_url, None)
+        # Locks cover both active sessions and pending opens
+        for router_url in set(self._session_locks):
+            async with self._session_lock(router_url):
+                session = self._session.pop(router_url, None)
 
-            # Drop the subscription state so that a reopened session
-            # declares its subscribers again
-            self._topic_states.pop(router_url, None)
+                # Drop the subscription state so that a reopened session
+                # declares its subscribers again
+                self._topic_states.pop(router_url, None)
 
-            if session is None:
-                continue
+                if session is None:
+                    continue
 
-            try:
-                self._logr.debug(
-                    "Disconnecting Zenoh client: {}".format(router_url))
-                await loop.run_in_executor(None, session.close)
-            except Exception as ex:
-                self._logr.warning(
-                    "Error disconnecting: {}".format(ex),
-                    exc_info=True)
+                try:
+                    self._logr.debug(
+                        "Disconnecting Zenoh client: {}".format(router_url))
+                    await loop.run_in_executor(None, session.close)
+                except Exception as ex:
+                    self._logr.warning(
+                        "Error disconnecting: {}".format(ex),
+                        exc_info=True)
 
     async def _new_message(self, router_url, msg, topic):
         """Adds the message to the internal queue and notifies all topic listeners."""

@@ -24,6 +24,7 @@
 
 import asyncio
 import random
+import threading
 import time
 import uuid
 
@@ -398,3 +399,58 @@ async def test_close_during_operation(zenoh_servient):
             waiting.cancel()
 
         await asyncio.gather(waiting, return_exceptions=True)
+
+
+@pytest.mark.asyncio
+async def test_close_waits_for_pending_open():
+    """Closing waits for a pending open and closes the resulting session."""
+
+    client = ZenohClient()
+    router_url = "tcp/localhost:7447"
+    session = MagicMock()
+    open_started = threading.Event()
+    release_open = threading.Event()
+
+    def fake_open(config):
+        open_started.set()
+        assert release_open.wait(timeout=5)
+        return session
+
+    async def test_coroutine():
+        with patch('wotpy.protocols.zenoh.client.zenoh.open', new=fake_open):
+            open_task = asyncio.create_task(client._init_client(router_url))
+            close_task = None
+
+            try:
+                # Wait until the open is holding the router lock
+                while not open_started.is_set():
+                    await asyncio.sleep(0.001)
+
+                close_task = asyncio.create_task(client.close())
+
+                # Yield to close() which will block on the router lock until open() finishes
+                await asyncio.sleep(0)
+                assert not close_task.done()
+
+                # Let the open finish so close() can close the new session
+                release_open.set()
+                assert await open_task is session
+                await close_task
+
+                session.close.assert_called_once_with()
+                assert router_url not in client._session
+            finally:
+                release_open.set()
+
+                tasks = [open_task]
+                if close_task is not None:
+                    tasks.append(close_task)
+
+                for task in tasks:
+                    if not task.done():
+                        task.cancel()
+
+                await asyncio.gather(*tasks, return_exceptions=True)
+                await client.close()
+
+    await run_test_coroutine(test_coroutine)
