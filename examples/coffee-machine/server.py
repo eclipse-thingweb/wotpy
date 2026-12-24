@@ -305,7 +305,7 @@ async def main():
 
     # Override a write handler for servedCounter property,
     # raising maintenanceNeeded flag when the value exceeds 1000 drinks
-    async def served_counter_write_handler(value):
+    async def served_counter_write_handler(value, options):
         await exposed_thing._default_update_property_handler("servedCounter", value)
 
         if value > 1000:
@@ -321,7 +321,7 @@ async def main():
     )
 
     # Set up a handler for makeDrink action
-    async def make_drink_action_handler(params):
+    async def make_drink_action_handler(params, options):
         params = params["input"] if params["input"] else {}
 
         # Default values
@@ -425,7 +425,7 @@ async def main():
     exposed_thing.set_action_handler("makeDrink", make_drink_action_handler)
 
     # Set up a handler for setSchedule action
-    async def set_schedule_action_handler(params):
+    async def set_schedule_action_handler(params, options):
         params = params["input"] if params["input"] else {}
 
         # Check if required fields are provided in input

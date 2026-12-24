@@ -51,7 +51,9 @@ class PropertyReadWriteHandler(BaseHandler):
         if not valid_creds:
             handler_utils.request_auth(self, self._server.security_scheme, thing_name)
         else:
-            value = await exposed_thing.properties[name].read()
+            thing_property = exposed_thing.properties[name]
+            options = handler_utils.uri_variable_options(self, thing_property)
+            value = await thing_property.read(options=options)
             self.write(json.dumps(value))
             self.set_header('Content-Type', 'application/json')
 
@@ -63,9 +65,10 @@ class PropertyReadWriteHandler(BaseHandler):
         if not valid_creds:
             handler_utils.request_auth(self, self._server.security_scheme, thing_name)
         else:
+            options = handler_utils.uri_variable_options(self, exposed_thing.properties[name])
             value = handler_utils.parse_json_body(self)
             try:
-                await exposed_thing.handle_write_property(name, value)
+                await exposed_thing.handle_write_property(name, value, options=options)
             except TypeError as ex:
                 raise HTTPError(str(ex))
 
@@ -87,6 +90,7 @@ class PropertyObserverHandler(BaseHandler):
             handler_utils.request_auth(self, self._server.security_scheme, thing_name)
         else:
             thing_property = exposed_thing.properties[name]
+            handler_utils.parse_uri_variables(self, thing_property)
 
             loop = asyncio.get_running_loop()
             future_next = loop.create_future()

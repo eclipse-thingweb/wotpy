@@ -101,7 +101,7 @@ async def emit_temp_high(exp_thing):
         exp_thing.emit_event(NAME_EVENT_TEMP_HIGH, GLOBAL_TEMPERATURE)
 
 
-async def temp_read_handler():
+async def temp_read_handler(options):
     """Custom handler for the 'Temperature' property."""
 
     LOGGER.info("Doing some work to simulate temperature retrieval")

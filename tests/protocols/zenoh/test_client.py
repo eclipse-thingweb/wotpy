@@ -220,7 +220,7 @@ async def test_concurrent_actions(zenoh_servient):
     second_started = asyncio.Event()
     release_second = asyncio.Event()
 
-    async def action_handler(value):
+    async def action_handler(value, options):
         if value == 1:
             # Wait for the second invocation to start
             # to make sure they subscribe to the same topic concurrently
@@ -271,7 +271,7 @@ async def test_cancel_before_subscribe(zenoh_servient):
     action_started = asyncio.Event()
     release_action = asyncio.Event()
 
-    async def action_handler(value):
+    async def action_handler(value, options):
         action_started.set()
         await release_action.wait()
         return value * 10
@@ -365,7 +365,7 @@ async def test_close_during_operation(zenoh_servient):
     action_started = asyncio.Event()
     release_action = asyncio.Event()
 
-    async def action_handler(value):
+    async def action_handler(value, options):
         action_started.set()
         await release_action.wait()
         return value * 10

@@ -2,6 +2,7 @@
 
 # Copyright (c) 2018 CTIC Centro Tecnologico
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -80,7 +81,7 @@ async def http_server():
 
     action_name = uuid.uuid4().hex
 
-    async def triple(input_value):
+    async def triple(input_value, options):
         await asyncio.sleep(0)
         return(input_value * 3)
 
@@ -160,7 +161,7 @@ async def http_servient():
     exposed_thing = wot.produce(td.to_str())
     exposed_thing.expose()
 
-    async def action_handler(parameters):
+    async def action_handler(parameters, options):
         input_value = parameters.get("input")
         return(int(input_value) * 2)
 

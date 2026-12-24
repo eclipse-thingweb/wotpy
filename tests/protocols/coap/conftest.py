@@ -2,6 +2,7 @@
 
 # Copyright (c) 2018 CTIC Centro Tecnologico
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -89,7 +90,7 @@ async def coap_server():
 
     action_name = uuid.uuid4().hex
 
-    async def triple(input_value):
+    async def triple(input_value, options):
         return input_value * 3
 
     exposed_thing.add_action(
@@ -164,7 +165,7 @@ async def coap_servient():
     exposed_thing = wot.produce(td.to_str())
     exposed_thing.expose()
 
-    async def action_handler(input_value):
+    async def action_handler(input_value, options):
         return int(input_value) * 2
 
     exposed_thing.set_action_handler(action_name, action_handler)

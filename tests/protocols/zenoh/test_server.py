@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 # Copyright (c) 2025 National Technical University of Athens
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -482,7 +483,7 @@ async def test_action_invoke_error(zenoh_server):
     action_name = uuid.uuid4().hex
     err_message = Faker().sentence()
 
-    def handler(parameters):
+    def handler(parameters, options):
         raise TypeError(err_message)
 
     router_url = zenoh_server._router_url

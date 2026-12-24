@@ -52,6 +52,7 @@ class EventObserverHandler(BaseHandler):
             handler_utils.request_auth(self, self._server.security_scheme, thing_name)
         else:
             thing_event = exposed_thing.events[name]
+            handler_utils.parse_uri_variables(self, thing_event)
 
             loop = asyncio.get_running_loop()
             future_next = loop.create_future()

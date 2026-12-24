@@ -311,7 +311,7 @@ async def client_test_invoke_action(servient, protocol_client_cls, timeout=None)
     exposed_thing = next(servient.exposed_things)
     action_name = uuid.uuid4().hex
 
-    async def action_handler(input_value):
+    async def action_handler(input_value, options=None):
         await asyncio.sleep(random.random() * 0.1)
         return("{:f}".format(input_value))
 
@@ -344,7 +344,7 @@ async def client_test_invoke_action_error(servient, protocol_client_cls):
     action_name = uuid.uuid4().hex
     err_message = Faker().sentence()
 
-    def action_handler(parameters):
+    def action_handler(parameters, options):
         raise ValueError(err_message)
 
     exposed_thing.add_action(action_name, ActionFragmentDict({

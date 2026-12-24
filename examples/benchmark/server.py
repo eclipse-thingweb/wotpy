@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 # Copyright (c) 2018 CTIC Centro Tecnologico
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -104,13 +105,13 @@ def time_millis():
     return int(time.time() * 1000)
 
 
-async def current_time_handler():
+async def current_time_handler(options):
     """Custom handler for the currentTime property."""
 
     return time_millis()
 
 
-async def measure_round_trip(parameters):
+async def measure_round_trip(parameters, options):
     """Handler for the action used to measure round trip time."""
 
     time_arrival = time_millis()
@@ -138,7 +139,7 @@ async def measure_round_trip(parameters):
 def build_event_burst_handler(exposed_thing):
     """Factory function to build the handler for the action that initiates event bursts."""
 
-    async def start_event_burst(parameters):
+    async def start_event_burst(parameters, options):
         """Emits a series of events where the total count and interval
         between each emission is determined by the given parameters."""
 

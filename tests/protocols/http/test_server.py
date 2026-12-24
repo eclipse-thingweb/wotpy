@@ -307,7 +307,7 @@ async def test_action_run_success(http_server):
     """Actions exposed in an HTTP server can be successfully invoked with an HTTP POST request."""
 
     async def test_coroutine():
-        async def action_handler(input_value):
+        async def action_handler(input_value, options):
             return input_value * 2
 
         input_value = Faker().pyint()
@@ -325,7 +325,7 @@ async def test_action_run_error(http_server):
     """Actions exposed in an HTTP server can raise errors."""
 
     async def test_coroutine():
-        async def action_handler(parameters):
+        async def action_handler(parameters, options):
             raise Exception(parameters)
 
         ex_message = Faker().sentence()

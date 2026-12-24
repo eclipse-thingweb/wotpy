@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 # Copyright (c) 2019 CTIC Centro Tecnologico
+# Copyright (c) 2026 Contributors to the Eclipse Foundation
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of
 # this software and associated documentation files (the "Software"), to deal in
@@ -37,11 +38,11 @@ TIMEOUT_HARD_FACTOR = 1.2
 def build_prop_read_proxy(consumed_thing, name):
     """Factory for proxy Property read handlers."""
 
-    async def _proxy():
+    async def _proxy(options):
         timeout_soft = TIMEOUT_PROP_READ
         timeout_hard = TIMEOUT_PROP_READ * TIMEOUT_HARD_FACTOR
 
-        awaitable = consumed_thing.properties[name].read(timeout=timeout_soft)
+        awaitable = consumed_thing.properties[name].read(timeout=timeout_soft, options=options)
 
         return await asyncio.wait_for(awaitable, timeout=timeout_hard)
 
@@ -51,11 +52,11 @@ def build_prop_read_proxy(consumed_thing, name):
 def build_prop_write_proxy(consumed_thing, name):
     """Factory for proxy Property write handlers."""
 
-    async def _proxy(val):
+    async def _proxy(val, options):
         timeout_soft = TIMEOUT_PROP_WRITE
         timeout_hard = TIMEOUT_PROP_WRITE * TIMEOUT_HARD_FACTOR
 
-        awaitable = consumed_thing.properties[name].write(val, timeout=timeout_soft)
+        awaitable = consumed_thing.properties[name].write(val, timeout=timeout_soft, options=options)
 
         await asyncio.wait_for(awaitable, timeout=timeout_hard)
 
@@ -65,11 +66,11 @@ def build_prop_write_proxy(consumed_thing, name):
 def build_action_invoke_proxy(consumed_thing, name):
     """Factory for proxy Action invocation handlers."""
 
-    async def _proxy(params):
+    async def _proxy(params, options):
         timeout_soft = TIMEOUT_ACTION_INVOCATION
         timeout_hard = TIMEOUT_ACTION_INVOCATION * TIMEOUT_HARD_FACTOR
 
-        awaitable = consumed_thing.actions[name].invoke(params.get('input'), timeout=timeout_soft)
+        awaitable = consumed_thing.actions[name].invoke(params.get('input'), timeout=timeout_soft, options=options)
 
         return await asyncio.wait_for(awaitable, timeout=timeout_hard)
 
